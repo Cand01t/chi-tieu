@@ -1,5 +1,5 @@
 /* Lưu sẵn giao diện để app mở nhanh; dữ liệu luôn lấy mới từ Google Sheets */
-var CACHE = 'chitieu-v26';
+var CACHE = 'chitieu-v27';
 var SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
@@ -16,7 +16,7 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;   // không đụng tới API Google
-  e.respondWith(fetch(e.request).then(function (r) {                       // ưu tiên bản mới, mất mạng thì dùng bản lưu
+  e.respondWith(fetch(e.request, { cache: 'no-store' }).then(function (r) {                       // ưu tiên bản mới, mất mạng thì dùng bản lưu
     var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }); return r;
   }).catch(function () { return caches.match(e.request, { ignoreSearch: true }); }));
 });
