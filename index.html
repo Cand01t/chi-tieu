@@ -62,11 +62,16 @@ var AUTH = (function () {
     var fail0 = fail; fail = function (e) { done(); fail0(e); };
     call2(fn, args, ok, fail, retried);
   }
+  /* Đăng nhập Google 1 lần → máy nhận mã phiên dài hạn (180 ngày, tự gia hạn), không phải đăng nhập lại mỗi giờ */
+  function sess() { try { return localStorage.getItem('appSess'); } catch (e) { return null; } }
   function call2(fn, args, ok, fail, retried) {
-    AUTH.get().then(function (t) {
-      return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args, idToken: t }) });
-    }).then(function (r) { return r.json(); }).then(function (j) {
-      if (j.code === 'auth' && !retried) { AUTH.clear(); return call2(fn, args, ok, fail, true); }
+    var s0 = retried ? null : sess();
+    (s0 ? Promise.resolve({ fn: fn, args: args, session: s0 })
+        : AUTH.get().then(function (t) { return { fn: fn, args: args, idToken: t, wantSession: true }; }))
+    .then(function (body) { return fetch(API_URL, { method: 'POST', body: JSON.stringify(body) }); })
+    .then(function (r) { return r.json(); }).then(function (j) {
+      if (j.session) { try { localStorage.setItem('appSess', j.session); } catch (e) {} }
+      if (j.code === 'auth' && !retried) { try { localStorage.removeItem('appSess'); } catch (e) {} if (!s0) AUTH.clear(); return call2(fn, args, ok, fail, true); }
       if (j.error) fail({ message: j.error }); else if (ok) ok(j.result);
     }).catch(function (e) { fail({ message: 'Không kết nối được (kiểm tra mạng): ' + e.message }); });
   }
@@ -386,7 +391,7 @@ var AUTH = (function () {
   </div>
 
   <div class="card" id="ahCard">
-    <div class="tot"><span>Tài sản tăng/giảm</span><span class="muted" style="font-weight:500;font-size:12px">6 tháng gần nhất</span></div>
+    <div class="tot"><span>Sổ tiết kiệm tăng/giảm</span><span class="muted" style="font-weight:500;font-size:12px">6 tháng gần nhất</span></div>
     <div id="ahChart" style="margin-top:6px"><p class="muted">Đang tải…</p></div>
   </div>
 
@@ -628,7 +633,7 @@ var AUTH = (function () {
     $('asav').textContent = AS.show ? AS.v : '••••••••• đ';
     $('asub').textContent = AS.show ? AS.sub : 'Chạm để xem';
     var g = $('again');
-    if (AS.show && AS.gain != null) { g.style.display = ''; g.textContent = 'Tháng này ' + (AS.gain >= 0 ? '+' : '−') + fmt(Math.abs(AS.gain)) + 'đ'; g.className = 'again' + (AS.gain < 0 ? ' neg' : ''); }
+    if (AS.show && AS.gain != null) { g.style.display = ''; g.textContent = 'Sổ tiết kiệm tháng này ' + (AS.gain >= 0 ? '+' : '−') + fmt(Math.abs(AS.gain)) + 'đ'; g.className = 'again' + (AS.gain < 0 ? ' neg' : ''); }
     else g.style.display = 'none';
   }
   $('assetCard').addEventListener('click', function () {
@@ -840,7 +845,7 @@ var AUTH = (function () {
       : 'Không có khoản nào' + (f === 'all' ? '.' : ' khớp bộ lọc.');
   }
   /* Biểu đồ tròn: ăn uống gộp 1 khoản; hằng tháng + di chuyển + dự phòng gộp 1 khoản; các quỹ gộp 1 khoản */
-  function pieName(n) { return /^Ăn uống/.test(n) ? 'Ăn uống' : /^(Hằng tháng|Di chuyển|Dự phòng)/.test(n) ? 'Hằng tháng, di chuyển, dự phòng' : n; }
+  function pieName(n) { return /^Ăn uống/.test(n) ? 'Ăn uống' : /^Dự phòng/.test(n) ? 'Đột xuất' : /^(Hằng tháng|Di chuyển)/.test(n) ? 'Hằng tháng, di chuyển' : n; }
   function drawPie(d) {
     var lim = {};   // kế hoạch chi tháng theo khoản gộp của biểu đồ
     (d.plan || []).forEach(function (p) { if (p.name !== 'Y tế') { var k = pieName(p.name); lim[k] = (lim[k] || 0) + p.limit; } });
@@ -863,8 +868,8 @@ var AUTH = (function () {
     if (d.travelSpent > 0) add('chi', 'Du lịch', d.travelSpent);
     if (d.hsuPaid > 0) add('quy', 'Học phí HSU', d.hsuPaid);   // bấm Đóng học phí: phần quỹ trả
     var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches, slices = [], tot = 0;
-    var PAL = dark ? { chi: ['#f0a061', '#ecc85e', '#e3a0c0', '#c9a07a', '#f5c4a3', '#d9d27a'], quy: ['#6fb2ef'] }
-                   : { chi: ['#e8833a', '#d9a520', '#c46a95', '#9c6b3c', '#ee9e6b', '#b5a228'], quy: ['#3b8fd4'] };
+    var PAL = dark ? { chi: ['#f0a061', '#ecc85e', '#e3a0c0', '#c9a07a', '#f5c4a3', '#d9d27a', '#a9bcc7'], quy: ['#6fb2ef'] }
+                   : { chi: ['#e8833a', '#d9a520', '#c46a95', '#9c6b3c', '#ee9e6b', '#b5a228', '#5f7d8c'], quy: ['#3b8fd4'] };
     G.forEach(function (g) {
       var names = Object.keys(g.sub).sort(function (p, q) { return g.sub[q] - g.sub[p]; });
       g.total = 0; g.rows = names.map(function (n, i) {
