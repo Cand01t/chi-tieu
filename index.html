@@ -194,7 +194,7 @@ var AUTH = (function () {
   .adj-why { font-size:12.5px; color:var(--mute); margin-bottom:4px; }
   .adj-sec { font:700 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; color:var(--mute); margin:12px 0 4px; }
   .adj-row { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:6px 0; border-bottom:1px solid var(--line); font-size:13.5px; }
-  .adj-row .v { white-space:nowrap; font-size:13px; font-variant-numeric:tabular-nums; } .adj-row .v s { color:var(--mute); } .adj-row .v b { color:var(--over); }
+  .adj-row .v { white-space:nowrap; font-size:13px; font-variant-numeric:tabular-nums; } .adj-row .v s { color:var(--mute); } .adj-row .v b { color:var(--over); } .adj-row .v b.up { color:var(--ok); }
   .adj-note { font-size:12px; color:var(--mute); margin-top:8px; }
   #cats .cn { font-style:normal; } #cats .pd { white-space:nowrap; font-size:12px; color:var(--mute); font-weight:500; }
   .sh-lg { display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:8px; font-size:12px; color:var(--mute); }
@@ -328,7 +328,7 @@ var AUTH = (function () {
 <div id="syncPill" style="display:none;position:fixed;top:10px;right:10px;z-index:998;background:var(--btn);color:var(--btnink);font:600 12px var(--sans);padding:5px 10px;border-radius:999px;box-shadow:var(--shadow)">Đang cập nhật…</div>
 
 <div class="wrap">
-  <h1>Chi tiêu <small id="month">…</small></h1>
+  <h1>Chi tiêu</h1>
 
   <div id="toast" class="toast"></div>
   <section class="tab on" data-tab="today">
@@ -509,7 +509,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 38</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 40</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on">Hôm nay</button><button data-t="month">Thống kê</button><button data-t="funds">Tiết kiệm</button></nav>
@@ -802,7 +802,6 @@ var AUTH = (function () {
     try { fillTravel(s); } catch (e) {}
     try { fillRecon(s); } catch (e) {}
     try { fillCheck(s); } catch (e) {}
-    $('month').textContent = s.month + ' · ngày ' + s.day + '/' + s.days;
     if (!$('date').value) { $('date').value = s.todayISO; showDate(); }
 
     var a = s.assets || {};
@@ -829,7 +828,7 @@ var AUTH = (function () {
     if (s.bigItem) w.unshift({ level: 'warn', text: 'Khoản mua sắm từ 2 triệu: lần sau thử chờ 7 ngày trước khi mua.' });
     var adj = s.adjust, sec = function (g, tag) {
       return g && g.rows.length ? '<div class="adj-sec">' + g.label + ' · ' + tag + '</div>' + g.rows.map(function (x) {
-        return '<div class="adj-row"><span>' + x.name + '</span><span class="v">' + (x.from != null ? '<s>' + fmt(x.from) + '</s> → ' : '') + '<b>' + fmt(x.to) + 'đ</b></span></div>'; }).join('') : ''; };
+        return '<div class="adj-row"><span>' + x.name + '</span><span class="v">' + (x.from != null ? '<s>' + fmt(x.from) + '</s> → ' : '') + '<b' + (x.from != null && x.to > x.from ? ' class="up"' : '') + '>' + fmt(x.to) + 'đ</b></span></div>'; }).join('') : ''; };
     $('warnings').innerHTML = (adj ? '<div class="card adj"><h3>App đã tự điều chỉnh</h3><div class="adj-why">' + adj.reason + '</div>' +
         sec(adj.now, 'đã áp dụng') + sec(adj.next, 'sẽ áp dụng') + '<div class="adj-note">' + adj.note + '</div></div>' : '') +
       (w.length ? '<div class="card">' + w.map(function (x) { return '<div class="w ' + x.level + '">⚠️ ' + x.text + '</div>'; }).join('') + '</div>' : '');
