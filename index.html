@@ -200,6 +200,13 @@ var AUTH = (function () {
   .sh-lg { display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:8px; font-size:12px; color:var(--mute); }
   .sh-lg span { display:inline-flex; align-items:center; gap:5px; } .sh-lg i { width:9px; height:9px; border-radius:2px; display:inline-block; }
   #shDetail .lg { font-size:13px; }
+  .ck { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line); cursor:pointer; }
+  .ck:first-child, .ck-m + .ck { border-top:none; }
+  .ck input { width:20px; height:20px; accent-color:var(--btn); flex:none; margin:0; }
+  .ck .nm { flex:1; font-weight:600; font-size:14.5px; } .ck .nm small { display:block; font-weight:500; font-size:12px; color:var(--mute); }
+  .ck .am { font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .ck.on .nm, .ck.on .am { color:var(--mute); text-decoration:line-through; }
+  .ck-m { font:700 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; color:var(--mute); margin:10px 0 2px; }
   .w.warn { background:var(--warnbg); color:var(--warn); border-left-color:var(--warn); }
   .w.pace { background:var(--warnbg); color:var(--pace); border-left-color:var(--pace); }
 
@@ -322,6 +329,10 @@ var AUTH = (function () {
 
   <div id="toast" class="toast"></div>
   <section class="tab on" data-tab="today">
+  <div class="card" id="ckCard" style="display:none;border:1.5px solid var(--btn)">
+    <div class="tot"><span>Khoản cố định &amp; gửi quỹ</span><span id="ckMonth" class="muted" style="font-weight:500;font-size:12px"></span></div>
+    <div id="ckList"></div>
+  </div>
   <div class="card" id="assetCard">
     <div class="tot"><span>Tổng tài sản tích lũy</span><span id="asav">…</span></div>
     <div class="again" id="again" style="display:none"></div>
@@ -494,7 +505,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 32</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 35</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on">Hôm nay</button><button data-t="month">Thống kê</button><button data-t="funds">Tiết kiệm</button></nav>
@@ -750,11 +761,32 @@ var AUTH = (function () {
     clearTimeout(t._h); t._h = setTimeout(function () { t.className = 'toast'; }, msg.length > 80 ? 8000 : 4000);
   }
 
+  /* Checklist khoản cố định & gửi quỹ: tick xong mới ghi nhận */
+  function fillCheck(s) {
+    var L = s.checklist || [];
+    $('ckCard').style.display = L.length ? '' : 'none';
+    if (!L.length) return;
+    $('ckMonth').textContent = L.map(function (g) { return g.label.replace('Tháng ', 'T'); }).join(' · ');
+    $('ckList').innerHTML = L.map(function (g) {
+      return (L.length > 1 ? '<div class="ck-m">' + g.label + '</div>' : '') + g.items.map(function (x) {
+        return '<label class="ck' + (x.done ? ' on' : '') + '"><input type="checkbox" data-m="' + g.month + '" data-id="' + x.id + '"' + (x.done ? ' checked' : '') + '><span class="nm">' + x.name + '<small>' + x.note + '</small></span><span class="am">' + fmt(x.amount) + 'đ</span></label>';
+      }).join('');
+    }).join('');
+    $('ckList').querySelectorAll('input').forEach(function (cb) {
+      cb.onchange = function () {
+        var on = cb.checked; cb.disabled = true; cb.parentNode.classList.toggle('on', on);
+        google.script.run.withSuccessHandler(function (st) { render(st); toast(on ? 'Đã ghi nhận.' : 'Đã bỏ ghi nhận.', 'ok'); })
+          .withFailureHandler(function (e) { cb.checked = !on; cb.disabled = false; cb.parentNode.classList.toggle('on', !on); fail(e); })
+          .confirmCheck(cb.dataset.m, cb.dataset.id, on);
+      };
+    });
+  }
   function render(s) {
     try { fillDeposit(s); } catch (e) {}
     try { fillHealth(s); } catch (e) {}
     try { fillTravel(s); } catch (e) {}
     try { fillRecon(s); } catch (e) {}
+    try { fillCheck(s); } catch (e) {}
     $('month').textContent = s.month + ' · ngày ' + s.day + '/' + s.days;
     if (!$('date').value) { $('date').value = s.todayISO; showDate(); }
 
