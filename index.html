@@ -207,6 +207,9 @@ var AUTH = (function () {
   .ck .am { font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .ck.on .nm, .ck.on .am { color:var(--mute); text-decoration:line-through; }
   .ck-m { font:700 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; color:var(--mute); margin:10px 0 2px; }
+  .totfood { margin-top:8px; } .tf { font-size:13px; font-weight:600; padding:7px 10px; border-radius:10px; }
+  .tf.over { background:var(--overbg); color:var(--over); } .tf.warn { background:var(--warnbg); color:var(--warn); }
+  .tf.ok { background:color-mix(in srgb, var(--btn) 14%, var(--card)); color:var(--pri); }
   .w.warn { background:var(--warnbg); color:var(--warn); border-left-color:var(--warn); }
   .w.pace { background:var(--warnbg); color:var(--pace); border-left-color:var(--pace); }
 
@@ -388,6 +391,7 @@ var AUTH = (function () {
   <div class="card">
     <div class="tot stack"><span>Tổng chi thường xuyên</span><span id="tot">…</span></div>
     <div class="sub" id="totsub"></div>
+    <div class="totfood" id="totfood" style="display:none"></div>
     <div class="totext" id="totext" style="display:none"></div>
     <div id="cats"><p class="muted">Đang tải…</p></div>
   </div>
@@ -505,7 +509,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 35</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 38</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on">Hôm nay</button><button data-t="month">Thống kê</button><button data-t="funds">Tiết kiệm</button></nav>
@@ -656,8 +660,16 @@ var AUTH = (function () {
     $('shDetail').innerHTML = !sel ? '' : '<div class="lg grp" style="margin-top:10px"><span class="nm">' + sel.month.replace('T', 'Tháng ').replace('-', '/') + '</span><span class="am">' + fmt(sel.total) + 'đ</span><span class="pc"></span></div>' +
       G.map(function (g, j) { var v = sel.groups[g] || 0; return v ? '<div class="lg sub2"><i style="background:' + col[j] + '"></i><span class="nm">' + g + '</span><span class="am">' + fmt(v) + 'đ</span><span class="pc">' + Math.round(v / sel.total * 100) + '%</span></div>' : ''; }).join('');
   }
-  function loadSH() { if (SH) return; google.script.run.withSuccessHandler(drawSH).withFailureHandler(function () { $('shChart').innerHTML = '<p class="muted">Không tải được.</p>'; }).spendHistory(); }
-  function loadAH() { if (AH) return; google.script.run.withSuccessHandler(drawAH).withFailureHandler(function () { $('ahChart').innerHTML = '<p class="muted">Không tải được.</p>'; }).assetHistory(); }
+  /* Biểu đồ: vẽ ngay từ bản lưu trên máy, rồi cập nhật từ server */
+  var chartBusy = {};
+  function loadChart(key, fn, draw, failEl) {
+    if (chartBusy[key]) return; chartBusy[key] = true;
+    try { var c = JSON.parse(localStorage.getItem('ch_' + key) || 'null'); if (c) draw(c); } catch (e) {}
+    google.script.run.withSuccessHandler(function (d) { chartBusy[key] = false; try { localStorage.setItem('ch_' + key, JSON.stringify(d)); } catch (e) {} draw(d); })
+      .withFailureHandler(function () { chartBusy[key] = false; if (failEl && !localStorage.getItem('ch_' + key)) failEl(); })[fn]();
+  }
+  function loadSH() { if (SH && !SH._cached) return; loadChart('sh', 'spendHistory', function (d) { drawSH(d); }, function () { $('shChart').innerHTML = '<p class="muted">Không tải được.</p>'; }); }
+  function loadAH() { if (AH) return; loadChart('ah', 'assetHistory', drawAH, function () { $('ahChart').innerHTML = '<p class="muted">Không tải được.</p>'; }); }
 
   /* Tiến độ tiết kiệm năm */
   var SY = null;
@@ -683,7 +695,7 @@ var AUTH = (function () {
       return '<div class="' + cls + (x.mo === cm ? ' now' : '') + '" style="--p:' + p + '%"><i></i>T' + x.mo + '</div>';
     }).join('');
   }
-  function loadSY() { if (SY) return; google.script.run.withSuccessHandler(drawSY).withFailureHandler(function () { $('sySt').textContent = 'Không tải được.'; }).savingYear(); }
+  function loadSY() { if (SY) return; loadChart('sy', 'savingYear', drawSY, function () { $('sySt').textContent = 'Không tải được.'; }); }
 
   /* Tab dưới đáy */
   document.querySelectorAll('.tabbar button').forEach(function (b) {
@@ -781,7 +793,10 @@ var AUTH = (function () {
       };
     });
   }
+  var LASTSRV = null, prefetched = false;
   function render(s) {
+    if (!s._opt) LASTSRV = s;
+    if (!prefetched && !s._opt) { prefetched = true; setTimeout(function () { loadSH(); loadAH(); loadSY(); }, 1200); }
     try { fillDeposit(s); } catch (e) {}
     try { fillHealth(s); } catch (e) {}
     try { fillTravel(s); } catch (e) {}
@@ -819,10 +834,21 @@ var AUTH = (function () {
         sec(adj.now, 'đã áp dụng') + sec(adj.next, 'sẽ áp dụng') + '<div class="adj-note">' + adj.note + '</div></div>' : '') +
       (w.length ? '<div class="card">' + w.map(function (x) { return '<div class="w ' + x.level + '">⚠️ ' + x.text + '</div>'; }).join('') + '</div>' : '');
 
-    if (typeof SH !== 'undefined' && SH) { SH = null; if (document.querySelector('section.tab.on[data-tab="month"]')) setTimeout(loadSH, 0); }
+    if (!s._opt && prefetched) {   // dữ liệu mới từ server → làm mới biểu đồ (tab đang mở thì tải ngay)
+      if (SH) { SH = null; if (document.querySelector('section.tab.on[data-tab="month"]')) setTimeout(loadSH, 0); }
+      if (SY) { SY = null; if (document.querySelector('section.tab.on[data-tab="funds"]')) setTimeout(loadSY, 0); }
+    }
     var used = s.budgetUsed != null ? s.budgetUsed : s.totalSpent, tp = s.totalLimit ? used / s.totalLimit : 0;
     $('tot').innerHTML = fmt(used) + ' <small>/ ' + fmt(s.totalLimit) + 'đ</small>';
     $('totsub').textContent = 'Còn ' + fmt(s.totalLimit - used) + 'đ – ' + Math.round(tp * 100) + '% ngân sách tháng đã dùng.';
+    var fd = s.food, fh = '';
+    if (fd && fd.type === 'over' && fd.days >= 2)
+      fh = '<div class="tf ' + (fd.days >= 3 ? 'over' : 'warn') + '">' + fd.days + ' ngày liên tiếp ăn uống vượt mức (+' + short(fd.diff) + ')' +
+        (fd.days >= 3 && fd.projOver > 0 ? '. Giữ nhịp này, cuối tháng ăn uống vượt ' + short(fd.projOver) + '.' : '.') + '</div>';
+    else if (fd && fd.type === 'good' && fd.days >= 3)
+      fh = '<div class="tf ok">' + (fd.days >= 7 ? 'Cả tuần' : fd.days + ' ngày liên tiếp') + ' ăn uống trong mức · dư ' + short(-fd.diff) +
+        (fd.days >= 7 ? (s.extNext > 0 ? ' → giảm phần trừ vào tháng sau.' : ' → vào tiết kiệm tháng sau.') : '') + '</div>';
+    $('totfood').innerHTML = fh; $('totfood').style.display = fh ? '' : 'none';
     var ex = [], nxm = s.adjust && s.adjust.next ? s.adjust.next.label.replace('Tháng ', 'tháng ') : 'tháng sau';
     if (s.extSaving) ex.push(fmt(s.extSaving) + 'đ lấy từ tiền tiết kiệm tháng này');
     if (s.extFunds) ex.push(fmt(s.extFunds) + 'đ lấy từ quỹ du lịch/y tế');
@@ -860,6 +886,17 @@ var AUTH = (function () {
     smOnState(s);
   }
 
+  function optimistic(S, k, amount, date) {
+    if (!S || k === 'thu') return null;
+    var p = String(date || '').split('-'), wd = p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]).getDay() : new Date().getDay();
+    var key = k === 'an' ? (wd === 0 || wd === 6 ? 'an_ct' : 'an_nt') : k;
+    var s2 = JSON.parse(JSON.stringify(S)); s2._opt = true;
+    var c = (s2.cats || []).filter(function (x) { return x.key === key; })[0]; if (!c) return null;
+    c.spent += amount; c.left -= amount; c.pct = c.limit ? c.spent / c.limit : 0;
+    if (c.left < 0 && c.level === 'ok') c.level = 'over';
+    if (key !== 'suc_khoe') { s2.totalSpent += amount; if (s2.budgetUsed != null) s2.budgetUsed += amount; }
+    return { state: s2, name: c.name };
+  }
   function fail(e) { busy = false; $('save').disabled = false; toast(e && e.message ? e.message : String(e), 'err'); }
 
   $('save').onclick = function () {
@@ -867,13 +904,20 @@ var AUTH = (function () {
     var amount = parseAmount($('amount').value);
     if (!amount) return toast('Nhập số tiền trước.', 'err');
     if (!cat) return toast('Chọn hạng mục.', 'err');
-    busy = true; this.disabled = true;
+    var note = $('note').value, date = $('date').value, k = cat;
+    // Hiện kết quả ngay trên máy, server xử lý ở nền
+    var opt = optimistic(LASTSRV, k, amount, date);
+    toast(k === 'thu' ? 'Đã ghi tiền vào ' + fmt(amount) + 'đ.' : 'Đã lưu ' + fmt(amount) + 'đ' + (opt ? ' vào ' + opt.name : '') + '.', 'ok');
+    $('amount').value = ''; $('note').value = ''; $('ocrPick').style.display = 'none';
+    if (opt) render(opt.state);
     google.script.run.withSuccessHandler(function (s) {
-      busy = false; $('save').disabled = false;
-      toast((s.saved.income ? 'Đã ghi tiền vào ' + fmt(s.saved.amount) + 'đ.' : 'Đã lưu ' + fmt(s.saved.amount) + 'đ vào ' + s.saved.name + '.') + (s.autoMsg ? ' ' + s.autoMsg : ''));
-      $('amount').value = ''; $('note').value = ''; $('ocrPick').style.display = 'none';
       render(s);
-    }).withFailureHandler(fail).addExpense({ amount: amount, cat: cat, note: $('note').value, date: $('date').value });
+      if (s.autoMsg) toast('Đã lưu ' + fmt(s.saved.amount) + 'đ vào ' + s.saved.name + '. ' + s.autoMsg, 'ok');
+    }).withFailureHandler(function (e) {
+      if (LASTSRV) render(LASTSRV);
+      if (!$('amount').value) { $('amount').value = fmt(amount); $('note').value = note; }
+      toast('Chưa lưu được: ' + (e && e.message ? e.message : e), 'err');
+    }).addExpense({ amount: amount, cat: k, note: note, date: date });
   };
 
   $('undo').onclick = function () {
@@ -1014,7 +1058,6 @@ var AUTH = (function () {
     if (x.travel) parts.push('quỹ du lịch ' + short(x.travel)); if (x.bonus) parts.push('lương T13 đã phân bổ ' + short(x.bonus));
     if (x.saved) parts.push('gửi tiết kiệm ' + short(x.saved));
     return '<div class="rec" style="' + st + '"><span>' + (cur ? 'Tồn đến nay' : 'Tồn tháng') + '</span><span style="color:' + (x.ton < 0 ? 'var(--over)' : 'var(--ok)') + '">' + fmt(x.ton) + 'đ</span></div>' +
-      '<div class="rec" style="font-weight:600"><span>Đã gửi tiết kiệm</span><span>' + fmt(x.saved) + 'đ<div class="n" style="text-align:right;font-weight:400">kế hoạch ' + fmt(x.savingPlan) + 'đ</div></span></div>' +
       '';
   }
   function smGo(d) {
