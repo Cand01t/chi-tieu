@@ -196,6 +196,10 @@ var AUTH = (function () {
   .adj-row { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:6px 0; border-bottom:1px solid var(--line); font-size:13.5px; }
   .adj-row .v { white-space:nowrap; font-size:13px; font-variant-numeric:tabular-nums; } .adj-row .v s { color:var(--mute); } .adj-row .v b { color:var(--over); }
   .adj-note { font-size:12px; color:var(--mute); margin-top:8px; }
+  #cats .cn { font-style:normal; } #cats .pd { white-space:nowrap; font-size:12px; color:var(--mute); font-weight:500; }
+  .sh-lg { display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:8px; font-size:12px; color:var(--mute); }
+  .sh-lg span { display:inline-flex; align-items:center; gap:5px; } .sh-lg i { width:9px; height:9px; border-radius:2px; display:inline-block; }
+  #shDetail .lg { font-size:13px; }
   .w.warn { background:var(--warnbg); color:var(--warn); border-left-color:var(--warn); }
   .w.pace { background:var(--warnbg); color:var(--pace); border-left-color:var(--pace); }
 
@@ -401,9 +405,11 @@ var AUTH = (function () {
     <div class="sub" style="margin-top:8px">Chỉ tính tiền đã chi thật. Không gồm tiền gửi tiết kiệm, tiền góp vào các quỹ (y tế, du lịch, HSU – chỉ tính khi chi ra), tiền chưa chi và phần Dự phòng chưa dùng.</div>
   </div>
 
-  <div class="card" id="ahCard">
-    <div class="tot"><span>Sổ tiết kiệm tăng/giảm</span><span class="muted" style="font-weight:500;font-size:12px">6 tháng gần nhất</span></div>
-    <div id="ahChart" style="margin-top:6px"><p class="muted">Đang tải…</p></div>
+  <div class="card" id="shCard">
+    <div class="tot"><span>Chi tiêu 6 tháng gần nhất</span><span class="muted" style="font-weight:500;font-size:12px">theo hạng mục</span></div>
+    <div id="shChart" style="margin-top:4px"><p class="muted">Đang tải…</p></div>
+    <div class="sub" style="margin-top:6px">Cùng cách tính và màu với “Tiền đi đâu”. Chạm vào một cột để xem chi tiết tháng đó.</div>
+    <div id="shDetail"></div>
   </div>
 
   </section>
@@ -482,8 +488,13 @@ var AUTH = (function () {
     <button class="opt" id="dBtn" style="text-align:center"><b>Tạo sổ</b><small>Ghi thêm 1 dòng vào sheet “Danh mục sổ”</small></button>
   </div>
 
+  <div class="card" id="ahCard">
+    <div class="tot"><span>Sổ tiết kiệm tăng/giảm</span><span class="muted" style="font-weight:500;font-size:12px">6 tháng gần nhất</span></div>
+    <div id="ahChart" style="margin-top:6px"><p class="muted">Đang tải…</p></div>
+  </div>
+
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 27</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 28</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on">Hôm nay</button><button data-t="month">Thống kê</button><button data-t="funds">Tiết kiệm</button></nav>
@@ -601,6 +612,40 @@ var AUTH = (function () {
     $('ahChart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Tài sản tăng giảm 6 tháng">' + svg + '</svg>' +
       (list.some(function (r) { return r.current; }) ? '<div class="sub" style="margin-top:0">* tháng hiện tại, tính đến hôm nay</div>' : '');
   }
+  /* Biểu đồ cột chồng: chi tiêu 6 tháng theo hạng mục */
+  var SH = null, shSel = -1;
+  /* Màu cố định cho từng hạng mục – dùng chung cho "Tiền đi đâu" và "Chi tiêu 6 tháng" */
+  function catCol(n) {
+    var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+    var M = dark ? { 'Ăn uống': '#f0a061', 'Mua sắm & quà': '#e3a0c0', 'Giải trí': '#ecc85e', 'Hằng tháng, di chuyển': '#c9a07a', 'Đột xuất': '#a9bcc7', 'Y tế': '#7fd6b0', 'Du lịch': '#d9d27a', 'Cố định': '#b3a3e0', 'Học phí HSU': '#6fb2ef' }
+                 : { 'Ăn uống': '#e8833a', 'Mua sắm & quà': '#c46a95', 'Giải trí': '#d9a520', 'Hằng tháng, di chuyển': '#9c6b3c', 'Đột xuất': '#5f7d8c', 'Y tế': '#13a196', 'Du lịch': '#b5a228', 'Cố định': '#9b87c9', 'Học phí HSU': '#3b8fd4' };
+    return M[n] || (dark ? '#8ea7a3' : '#5b726e');
+  }
+  function drawSH(d) {
+    SH = d; if (!d) return;
+    var list = d.months || [], G = d.groups || [], col = G.map(catCol);
+    if (!list.length) { $('shChart').innerHTML = '<p class="muted">Chưa có dữ liệu.</p>'; return; }
+    var W = 320, H = 200, top = 22, base = 168, mx = Math.max.apply(null, list.map(function (r) { return r.total; })) || 1;
+    var step = (W - 12) / 6, bw = Math.min(30, step - 16), svg = '<line x1="4" x2="' + (W - 4) + '" y1="' + base + '" y2="' + base + '" style="stroke:var(--line)" stroke-width="1"/>';
+    list.forEach(function (r, i) {
+      var cx = 6 + step * (i + (6 - list.length) / 2) + step / 2, x = cx - bw / 2, y = base;
+      G.forEach(function (g, j) {
+        var v = r.groups[g] || 0; if (!v) return;
+        var h = Math.max(1.5, v / mx * (base - top)); y -= h;
+        svg += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + Math.max(0.5, h - 1.5) + '" style="fill:' + col[j] + (r.current ? ';opacity:.6' : '') + '"/>';
+      });
+      svg += '<rect class="shhit" data-i="' + i + '" x="' + (cx - step / 2) + '" y="0" width="' + step + '" height="' + H + '" fill="transparent"/>';
+      svg += '<text x="' + cx + '" y="' + (y - 6) + '" text-anchor="middle" style="fill:var(--ink);font:600 11.5px var(--sans)">' + short(r.total) + '</text>';
+      svg += '<text x="' + cx + '" y="' + (H - 16) + '" text-anchor="middle" style="fill:' + (i === shSel ? 'var(--pri)' : 'var(--ink)') + ';font:600 12px var(--sans)">T' + Number(r.month.substr(1, 2)) + (r.current ? '*' : '') + '</text>';
+    });
+    $('shChart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (H - 8) + '" width="100%" role="img" aria-label="Chi tiêu 6 tháng gần nhất theo hạng mục">' + svg + '</svg>' +
+      (list.some(function (r) { return r.current; }) ? '<div class="sub" style="margin-top:0">* tháng hiện tại, tính đến hôm nay</div>' : '');
+    $('shChart').querySelectorAll('.shhit').forEach(function (el) { el.onclick = function () { var i = Number(el.dataset.i); shSel = shSel === i ? -1 : i; drawSH(SH); }; });
+    var sel = shSel >= 0 && shSel < list.length ? list[shSel] : null;
+    $('shDetail').innerHTML = !sel ? '' : '<div class="lg grp" style="margin-top:10px"><span class="nm">' + sel.month.replace('T', 'Tháng ').replace('-', '/') + '</span><span class="am">' + fmt(sel.total) + 'đ</span><span class="pc"></span></div>' +
+      G.map(function (g, j) { var v = sel.groups[g] || 0; return v ? '<div class="lg sub2"><i style="background:' + col[j] + '"></i><span class="nm">' + g + '</span><span class="am">' + fmt(v) + 'đ</span><span class="pc">' + Math.round(v / sel.total * 100) + '%</span></div>' : ''; }).join('');
+  }
+  function loadSH() { if (SH) return; google.script.run.withSuccessHandler(drawSH).withFailureHandler(function () { $('shChart').innerHTML = '<p class="muted">Không tải được.</p>'; }).spendHistory(); }
   function loadAH() { if (AH) return; google.script.run.withSuccessHandler(drawAH).withFailureHandler(function () { $('ahChart').innerHTML = '<p class="muted">Không tải được.</p>'; }).assetHistory(); }
 
   /* Tiến độ tiết kiệm năm */
@@ -632,8 +677,8 @@ var AUTH = (function () {
     b.onclick = function () {
       document.querySelectorAll('.tabbar button').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('on', t.dataset.tab === b.dataset.t); });
-      if (b.dataset.t === 'month') loadAH();
-      if (b.dataset.t === 'funds') loadSY();
+      if (b.dataset.t === 'month') loadSH();
+      if (b.dataset.t === 'funds') { loadSY(); loadAH(); }
       window.scrollTo(0, 0);
     };
   });
@@ -740,6 +785,7 @@ var AUTH = (function () {
         sec(adj.now, 'đã áp dụng') + sec(adj.next, 'sẽ áp dụng') + '<div class="adj-note">' + adj.note + '</div></div>' : '') +
       (w.length ? '<div class="card">' + w.map(function (x) { return '<div class="w ' + x.level + '">⚠️ ' + x.text + '</div>'; }).join('') + '</div>' : '');
 
+    if (typeof SH !== 'undefined' && SH) { SH = null; if (document.querySelector('section.tab.on[data-tab="month"]')) setTimeout(loadSH, 0); }
     var used = s.budgetUsed != null ? s.budgetUsed : s.totalSpent, tp = s.totalLimit ? used / s.totalLimit : 0;
     $('tot').innerHTML = fmt(used) + ' <small>/ ' + fmt(s.totalLimit) + 'đ</small>';
     $('totsub').textContent = 'Còn ' + fmt(s.totalLimit - used) + 'đ – ' + Math.round(tp * 100) + '% ngân sách tháng đã dùng.';
@@ -772,7 +818,7 @@ var AUTH = (function () {
       if (c.baseLimit != null && c.limit !== c.baseLimit) sub += ' · định mức điều chỉnh ' + (c.limit > c.baseLimit ? '+' : '−') + short(Math.abs(c.limit - c.baseLimit));
       var ws = (catWarn[c.key] || []).map(function (t) { return '<div class="wn">' + t + '</div>'; }).join('');
       var right = c.left < 0 ? (c.key === 'du_phong' ? 'thiếu ' : 'vượt ') + short(-c.left) : 'còn ' + short(c.left);
-      return '<div class="cat ' + (c.level || 'ok') + (openCats[c.key] ? ' open' : '') + '" data-k="' + c.key + '"><div class="top"><span>' + c.name + '</span><span>' + right + '</span></div>' +
+      return '<div class="cat ' + (c.level || 'ok') + (openCats[c.key] ? ' open' : '') + '" data-k="' + c.key + '"><div class="top"><span><em class="cn">' + c.name + (c.dayRate ? ' <small class="pd">(' + short(c.dayRate) + ' / ngày)</small>' : '') + '</em></span><span>' + right + '</span></div>' +
              '<div class="bar"><i class="' + c.level + '" style="width:' + pct + '%"></i></div>' +
              '<div class="sub">' + ws + sub + '</div></div>';
     }).join('');
@@ -889,12 +935,10 @@ var AUTH = (function () {
     if (d.travelSpent > 0) add('chi', 'Du lịch', d.travelSpent);
     if (d.hsuPaid > 0) add('quy', 'Học phí HSU', d.hsuPaid);   // bấm Đóng học phí: phần quỹ trả
     var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches, slices = [], tot = 0;
-    var PAL = dark ? { chi: ['#f0a061', '#ecc85e', '#e3a0c0', '#c9a07a', '#f5c4a3', '#d9d27a', '#a9bcc7'], quy: ['#6fb2ef'] }
-                   : { chi: ['#e8833a', '#d9a520', '#c46a95', '#9c6b3c', '#ee9e6b', '#b5a228', '#5f7d8c'], quy: ['#3b8fd4'] };
     G.forEach(function (g) {
       var names = Object.keys(g.sub).sort(function (p, q) { return g.sub[q] - g.sub[p]; });
       g.total = 0; g.rows = names.map(function (n, i) {
-        var pal = PAL[g.k], col = pal ? pal[i % pal.length] : 'var(' + g.c + ')';
+        var col = catCol(g.k === 'chi' ? n : g.n);
         var over = g.k === 'chi' && lim[n] > 0 && g.sub[n] > lim[n] ? g.sub[n] - lim[n] : 0;
         g.total += g.sub[n]; slices.push({ v: g.sub[n], col: col, over: over });
         return { n: n, v: g.sub[n], col: col, over: over };
