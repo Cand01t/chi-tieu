@@ -362,7 +362,7 @@ var AUTH = (function () {
     <button class="chip inlink" data-c="thu">+ Ghi tiền vào (lương thêm, hoàn tiền…)</button>
     <div class="dlbl">Ngày chi</div>
     <div class="row" style="align-items:center">
-      <label class="dwrap"><span class="dtxt" id="dateTxt"></span><input type="date" id="date" min="2026-12-01"></label>
+      <label class="dwrap"><span class="dtxt" id="dateTxt"></span><input type="date" id="date" min="2026-11-30"></label>
       <button class="dbtn" id="dToday">Hôm nay</button><button class="dbtn" id="dYest">Hôm qua</button>
     </div>
     <div class="row" style="margin-top:8px">
@@ -408,7 +408,7 @@ var AUTH = (function () {
   <div class="card" id="shCard">
     <div class="tot"><span>Chi tiêu 6 tháng gần nhất</span><span class="muted" style="font-weight:500;font-size:12px">theo hạng mục</span></div>
     <div id="shChart" style="margin-top:4px"><p class="muted">Đang tải…</p></div>
-    <div class="sub" style="margin-top:6px">Cùng cách tính và màu với “Tiền đi đâu”. Chạm vào một cột để xem chi tiết tháng đó.</div>
+    <div class="sub" style="margin-top:6px">Chạm vào một cột để xem chi tiết tháng đó.</div>
     <div id="shDetail"></div>
   </div>
 
@@ -494,7 +494,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 29</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 31</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on">Hôm nay</button><button data-t="month">Thống kê</button><button data-t="funds">Tiết kiệm</button></nav>
@@ -536,7 +536,7 @@ var AUTH = (function () {
   function showDate() { var v = $('date').value, p = v.split('-'); $('dateTxt').textContent = p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : 'Chọn ngày'; }
   $('date').addEventListener('input', showDate); $('date').addEventListener('change', showDate);
   $('date').addEventListener('click', function () { try { this.showPicker(); } catch (e) {} });
-  function clampD(v) { return v < '2026-12-01' ? '2026-12-01' : v; }
+  function clampD(v) { return v < '2026-11-30' ? '2026-11-30' : v; }
   $('dToday').onclick = function () { $('date').value = clampD(isoOffset(0)); showDate(); };
   $('dYest').onclick = function () { $('date').value = clampD(isoOffset(-1)); showDate(); };
   showDate();
@@ -662,7 +662,6 @@ var AUTH = (function () {
     var gap = d.done - d.expect, ct = d.cut, msg;
     if (ct) gap = Math.min(gap, -ct.short);
     msg = Math.abs(gap) < 1000 ? 'Đúng kế hoạch ✓' : gap > 0 ? 'Đi trước kế hoạch ' + short(gap) : (ct ? 'Sẽ chậm so với kế hoạch ' : 'Chậm so với kế hoạch ') + short(-gap);
-    if (ct) msg += '<small style="color:var(--over)">Tháng ' + ct.mo + ': app đã cắt ' + short(ct.cutBy) + ' tiền tiết kiệm để bù Dự phòng → ngày 03/' + ('0' + ct.mo).slice(-2) + ' chỉ chuyển ' + (ct.will ? short(ct.will) : '0đ') + ' / kế hoạch ' + short(ct.plan) + '.</small>';
     $('sySt').className = 'sy-st ' + (gap >= 0 ? 'ok' : 'bad');
     $('sySt').innerHTML = msg +
       '<small>Kế hoạch đến nay ' + short(d.expect) + ' (vạch dọc trên thanh) · gồm phần lương tháng 13 vào tiết kiệm</small>';
