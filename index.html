@@ -494,7 +494,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 28</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 29</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on">Hôm nay</button><button data-t="month">Thống kê</button><button data-t="funds">Tiết kiệm</button></nav>
@@ -659,13 +659,16 @@ var AUTH = (function () {
     $('syPlan').textContent = '/ ' + short(d.plan) + ' kế hoạch năm';
     $('syFill').style.width = Math.min(100, pct * 100) + '%';
     $('syMark').style.left = Math.min(100, d.plan ? d.expect / d.plan * 100 : 0) + '%';
-    var gap = d.done - d.expect;
+    var gap = d.done - d.expect, ct = d.cut, msg;
+    if (ct) gap = Math.min(gap, -ct.short);
+    msg = Math.abs(gap) < 1000 ? 'Đúng kế hoạch ✓' : gap > 0 ? 'Đi trước kế hoạch ' + short(gap) : (ct ? 'Sẽ chậm so với kế hoạch ' : 'Chậm so với kế hoạch ') + short(-gap);
+    if (ct) msg += '<small style="color:var(--over)">Tháng ' + ct.mo + ': app đã cắt ' + short(ct.cutBy) + ' tiền tiết kiệm để bù Dự phòng → ngày 03/' + ('0' + ct.mo).slice(-2) + ' chỉ chuyển ' + (ct.will ? short(ct.will) : '0đ') + ' / kế hoạch ' + short(ct.plan) + '.</small>';
     $('sySt').className = 'sy-st ' + (gap >= 0 ? 'ok' : 'bad');
-    $('sySt').innerHTML = (Math.abs(gap) < 1000 ? 'Đúng kế hoạch ✓' : gap > 0 ? 'Đi trước kế hoạch ' + short(gap) : 'Chậm so với kế hoạch ' + short(-gap)) +
+    $('sySt').innerHTML = msg +
       '<small>Kế hoạch đến nay ' + short(d.expect) + ' (vạch dọc trên thanh) · gồm phần lương tháng 13 vào tiết kiệm</small>';
     var cm = new Date().getMonth() + 1;
     $('syMo').innerHTML = d.months.map(function (x) {
-      var cls = x.future ? '' : x.done >= x.plan - 1000 ? 'full' : x.done > 0 ? 'part' : (x.mo < cm ? 'miss' : '');
+      var cls = d.cut && x.mo === d.cut.mo && x.done < x.plan - 1000 ? 'miss' : x.future ? '' : x.done >= x.plan - 1000 ? 'full' : x.done > 0 ? 'part' : (x.mo < cm ? 'miss' : '');
       var p = x.plan ? Math.min(100, Math.round(x.done / x.plan * 100)) : 0;
       return '<div class="' + cls + (x.mo === cm ? ' now' : '') + '" style="--p:' + p + '%"><i></i>T' + x.mo + '</div>';
     }).join('');
