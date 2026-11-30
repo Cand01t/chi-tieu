@@ -237,7 +237,7 @@ var AUTH = (function () {
             -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); border-top:1px solid var(--line); }
   .tabbar button { flex:1; max-width:150px; border:none; background:transparent; color:var(--mute); font:600 13.5px var(--sans); padding:11px 6px; border-radius:14px; transition:background .15s, color .15s; }
   .tabbar button.on { background:var(--btn); color:var(--btnink); box-shadow:0 6px 14px -8px var(--btn); }
-  .toast { position:fixed; top:12px; left:50%; transform:translateX(-50%); width:calc(100% - 32px); max-width:448px; z-index:60; box-shadow:0 10px 30px -12px rgba(0,0,0,.35); }
+  .toast { position:fixed; top:12px; left:16px; right:16px; margin:0 auto; width:auto; max-width:448px; box-sizing:border-box; overflow-wrap:anywhere; z-index:60; box-shadow:0 10px 30px -12px rgba(0,0,0,.35); }
   .toast.ok { background:color-mix(in srgb, var(--btn) 22%, var(--card)) !important; }
   /* Tài sản ẩn số */
   #assetCard { cursor:pointer; user-select:none; }
@@ -494,7 +494,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 31</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 32</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on">Hôm nay</button><button data-t="month">Thống kê</button><button data-t="funds">Tiết kiệm</button></nav>
