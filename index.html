@@ -383,7 +383,7 @@ var AUTH = (function () {
     <button class="chip inlink" data-c="thu">+ Ghi tiền vào (lương thêm, hoàn tiền…)</button>
     <div class="dlbl">Ngày chi</div>
     <div class="row" style="align-items:center">
-      <label class="dwrap"><span class="dtxt" id="dateTxt"></span><input type="date" id="date" min="2026-11-30"></label>
+      <label class="dwrap"><span class="dtxt" id="dateTxt"></span><input type="date" id="date" min="2026-12-01"></label>
       <button class="dbtn" id="dToday">Hôm nay</button><button class="dbtn" id="dYest">Hôm qua</button>
     </div>
     <div class="row" style="margin-top:8px">
@@ -516,7 +516,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 43</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 45</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on">Hôm nay</button><button data-t="month">Thống kê</button><button data-t="funds">Tiết kiệm</button></nav>
@@ -558,7 +558,7 @@ var AUTH = (function () {
   function showDate() { var v = $('date').value, p = v.split('-'); $('dateTxt').textContent = p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : 'Chọn ngày'; }
   $('date').addEventListener('input', showDate); $('date').addEventListener('change', showDate);
   $('date').addEventListener('click', function () { try { this.showPicker(); } catch (e) {} });
-  function clampD(v) { return v < '2026-11-30' ? '2026-11-30' : v; }
+  function clampD(v) { return v < '2026-12-01' ? '2026-12-01' : v; }
   $('dToday').onclick = function () { $('date').value = clampD(isoOffset(0)); showDate(); };
   $('dYest').onclick = function () { $('date').value = clampD(isoOffset(-1)); showDate(); };
   showDate();
