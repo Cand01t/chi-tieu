@@ -211,6 +211,12 @@ var AUTH = (function () {
   .tf.over { background:var(--overbg); color:var(--over); } .tf.warn { background:var(--warnbg); color:var(--warn); }
   .tf.ok { background:color-mix(in srgb, var(--btn) 14%, var(--card)); color:var(--pri); }
   .rl { position:relative; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+  #cats .cdesc { font-size:12px; color:var(--mute); margin-top:2px; }
+  #cats .dots { display:flex; flex-wrap:nowrap; gap:3px; margin-top:8px; }
+  #cats .dots i { flex:1 1 0; min-width:0; max-width:10px; aspect-ratio:1/1; border-radius:50%; background:var(--line); }
+  #cats .dots i.d-g { background:var(--ok); } #cats .dots i.d-y { background:var(--warn); } #cats .dots i.d-r { background:var(--over); }
+  #cats .dots i.d-e { background:transparent; box-shadow:inset 0 0 0 1.5px var(--line); }
+  #cats .dots i.d-t { background:transparent; box-shadow:inset 0 0 0 2px var(--btn); }
   .w.warn { background:var(--warnbg); color:var(--warn); border-left-color:var(--warn); }
   .w.pace { background:var(--warnbg); color:var(--pace); border-left-color:var(--pace); }
 
@@ -510,7 +516,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 41</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · bản 43</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on">Hôm nay</button><button data-t="month">Thống kê</button><button data-t="funds">Tiết kiệm</button></nav>
@@ -839,8 +845,8 @@ var AUTH = (function () {
       if (SY) { SY = null; if (document.querySelector('section.tab.on[data-tab="funds"]')) setTimeout(loadSY, 0); }
     }
     var used = s.budgetUsed != null ? s.budgetUsed : s.totalSpent, tp = s.totalLimit ? used / s.totalLimit : 0;
-    $('tot').innerHTML = fmt(used) + ' <small>/ ' + fmt(s.totalLimit) + 'đ</small>';
-    $('totsub').textContent = 'Còn ' + fmt(s.totalLimit - used) + 'đ – ' + Math.round(tp * 100) + '% ngân sách tháng đã dùng.';
+    $('tot').innerHTML = 'Còn ' + fmt(s.totalLimit - used) + ' <small>/ ' + fmt(s.totalLimit) + 'đ</small>';
+    $('totsub').textContent = 'Đã chi ' + fmt(used) + 'đ – ' + Math.round(tp * 100) + '% ngân sách tháng đã dùng.';
     var fd = s.food, fh = '';
     if (fd && fd.type === 'over' && fd.days >= 2)
       fh = '<div class="tf ' + (fd.days >= 3 ? 'over' : 'warn') + '">' + fd.days + ' ngày liên tiếp ăn uống vượt mức (+' + short(fd.diff) + ')' +
@@ -879,7 +885,9 @@ var AUTH = (function () {
       var ws = (catWarn[c.key] || []).map(function (t) { return '<div class="wn">' + t + '</div>'; }).join('');
       var right = c.left < 0 ? (c.key === 'du_phong' ? 'thiếu ' : 'vượt ') + short(-c.left) : 'còn ' + short(c.left);
       return '<div class="cat ' + (c.level || 'ok') + (openCats[c.key] ? ' open' : '') + '" data-k="' + c.key + '"><div class="top"><span><em class="cn">' + c.name + (c.dayRate ? ' <small class="pd">(' + short(c.dayRate) + ' / ngày)</small>' : '') + '</em></span><span>' + right + '</span></div>' +
-             '<div class="bar"><i class="' + c.level + '" style="width:' + pct + '%"></i></div>' +
+             (c.desc ? '<div class="cdesc">' + c.desc + '</div>' : '') +
+             (c.dots ? '<div class="dots">' + c.dots.map(function (d) { return '<i class="d-' + d + '"></i>'; }).join('') + '</div>'
+                     : '<div class="bar"><i class="' + c.level + '" style="width:' + pct + '%"></i></div>') +
              '<div class="sub">' + ws + sub + '</div></div>';
     }).join('');
 
@@ -1061,6 +1069,7 @@ var AUTH = (function () {
     var st = 'font-weight:600;border-top:1px solid var(--line);margin-top:4px;padding-top:8px';
     if (f !== 'all' || !smData.foot) return '<div class="rec" style="' + st + '"><span>Tổng (đang lọc) · ' + n + ' khoản</span><span>' +
       (tin ? '+' + fmt(tin) : '') + (tin && tout ? ' / ' : '') + (tout ? '−' + fmt(tout) : '') + (tin || tout ? 'đ' : '0đ') + '</span></div>';
+    return '';   // không hiện số Tồn (dễ nhầm với số Còn của ngân sách)
     var x = smData.foot, cur = smView === smCur;
     var parts = ['thu ' + short(smData.sumIn), 'chi ' + short(x.outExHealth), 'cố định ' + short(x.fixed)];
     var lead = x.carry ? 'Dư tháng trước ' + short(x.carry) + ' + ' : '';
