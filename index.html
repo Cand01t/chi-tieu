@@ -212,7 +212,7 @@ var AUTH = (function () {
   .ck .am { font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .ck.on .nm, .ck.on .am { color:var(--mute); text-decoration:line-through; }
   .ck-m { font:700 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; color:var(--mute); margin:10px 0 2px; }
-  .totfood { margin-top:8px; } .tf { font-size:13px; font-weight:600; padding:7px 10px; border-radius:10px; }
+  .totfood { margin-top:8px; } .tf + .tf { margin-top:6px; } .tf { font-size:13px; font-weight:600; padding:7px 10px; border-radius:10px; }
   .tf.over { background:var(--overbg); color:var(--over); } .tf.warn { background:var(--warnbg); color:var(--warn); }
   .tf.ok { background:color-mix(in srgb, var(--btn) 14%, var(--card)); color:var(--pri); }
   .rl { position:relative; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
@@ -544,7 +544,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 54</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 56</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -904,7 +904,15 @@ var AUTH = (function () {
         (fd.days >= 3 && fd.projOver > 0 ? '. Giữ nhịp này, cuối tháng ăn uống vượt ' + short(fd.projOver) + '.' : '.') + '</div>';
     else if (fd && fd.type === 'good' && fd.days >= 3)
       fh = '<div class="tf ok">' + (fd.days >= 7 ? 'Cả tuần' : fd.days + ' ngày liên tiếp') + ' ăn uống trong mức · dư ' + short(-fd.diff) +
-        (fd.days >= 7 ? (s.extNext > 0 ? ' → giảm phần trừ vào tháng sau.' : ' → vào tiết kiệm tháng sau.') : '') + '</div>';
+        (fd.days >= 7 ? ' → cuối tuần chuyển vào Dự phòng.' : '') + '</div>';
+    var w = s.foodWeek;
+    if (w) {
+      var wl = 'Tuần ' + ('0' + w.from).slice(-2) + '–' + ('0' + w.to).slice(-2) + '/' + ('0' + s.foodWeekMo).slice(-2) + ': ăn ' + short(w.spent) + ' / ' + short(w.allow);
+      if (w.net < 0) wl += ' → lố ' + short(-w.net) + ', trừ vào tiền dư các tuần sau.';
+      else if (w.swept < w.net) wl += ' → dư ' + short(w.net) + (w.swept > 0 ? ', bù ' + short(w.net - w.swept) + ' lố tuần trước, chuyển ' + short(w.swept) + ' vào Dự phòng.' : ', dùng bù lố tuần trước.');
+      else wl += w.net > 0 ? ' → dư ' + short(w.net) + ' đã chuyển vào Dự phòng.' : ' → vừa đủ.';
+      fh = '<div class="tf ' + (w.net < 0 ? 'warn' : 'ok') + '">' + wl + '</div>' + fh;
+    }
     $('totfood').innerHTML = fh; $('totfood').style.display = fh ? '' : 'none';
     var ex = [], nxm = s.adjust && s.adjust.next ? s.adjust.next.label.replace('Tháng ', 'tháng ') : 'tháng sau';
     if (s.extSaving) ex.push(fmt(s.extSaving) + 'đ lấy từ tiền tiết kiệm tháng này');
@@ -935,6 +943,8 @@ var AUTH = (function () {
       if (c.baseLimit != null && c.limit !== c.baseLimit) sub += ' · định mức điều chỉnh ' + (c.limit > c.baseLimit ? '+' : '−') + short(Math.abs(c.limit - c.baseLimit));
       var ws = (catWarn[c.key] || []).map(function (t) { return '<div class="wn">' + t + '</div>'; }).join('');
       var right = c.left < 0 ? (c.key === 'du_phong' ? 'thiếu ' : 'vượt ') + short(-c.left) : 'còn ' + short(c.left);
+      if (c.todayOff) right = '';
+      else if (c.todayCap != null) { var tl = c.todayCap - (c.todaySpent || 0); right = tl >= 0 ? 'còn ' + short(tl) + ' hôm nay' : '<b style="color:var(--over)">vượt ' + short(-tl) + ' hôm nay</b>'; }
       return '<div class="cat ' + (c.level || 'ok') + (openCats[c.key] ? ' open' : '') + '" data-k="' + c.key + '"><div class="top"><span><em class="cn">' + c.name + (c.dayRate ? ' <small class="pd">(' + short(c.dayRate) + ' / ngày)</small>' : '') + '</em></span><span>' + right + '</span></div>' +
              (c.dots ? '<div class="dots">' + c.dots.map(function (d) { return '<i class="d-' + d + '"></i>'; }).join('') + '</div>'
                      : '<div class="bar"><i class="' + c.level + '" style="width:' + pct + '%"></i></div>') +
@@ -951,6 +961,8 @@ var AUTH = (function () {
     var s2 = JSON.parse(JSON.stringify(S)); s2._opt = true;
     var c = (s2.cats || []).filter(function (x) { return x.key === key; })[0]; if (!c) return null;
     c.spent += amount; c.left -= amount; c.pct = c.limit ? c.spent / c.limit : 0;
+    var td = new Date(), tds = td.getFullYear() + '-' + ('0' + (td.getMonth() + 1)).slice(-2) + '-' + ('0' + td.getDate()).slice(-2);
+    if (!date || date === tds) c.todaySpent = (c.todaySpent || 0) + amount;
     if (c.left < 0 && c.level === 'ok') c.level = 'over';
     if (key !== 'suc_khoe') { s2.totalSpent += amount; if (s2.budgetUsed != null) s2.budgetUsed += amount; }
     return { state: s2, name: c.name };
@@ -1054,7 +1066,7 @@ var AUTH = (function () {
     var tin = 0, tout = 0; list.forEach(function (r) { if (r.income) tin += r.amount; else tout += r.amount; });   // tout gồm cả khoản chuyển
     $('recent').innerHTML = list.length ? '<div class="rl" id="recList">' + list.map(function (r) {
       return '<div class="rec"><span>' + r.date + ' · ' + r.name + (r.note ? '<div class="n">' + r.note + '</div>' : '') + '</span>' +
-        '<span style="white-space:nowrap;color:' + (r.income ? 'var(--ok)' : r.move ? 'var(--pri)' : 'var(--ink)') + '">' + (r.income ? '+' : r.move ? '→ ' : '−') + fmt(r.amount) + 'đ</span></div>';
+        '<span style="white-space:nowrap;color:' + (r.income ? 'var(--ok)' : r.move ? 'var(--pri)' : r.amount > 700000 ? 'var(--over)' : 'var(--ink)') + '">' + (r.income ? '+' : r.move ? '→ ' : '−') + fmt(r.amount) + 'đ</span></div>';
     }).join('') + '</div>' + smFoot(f, list.length, tin, tout)
       : 'Không có khoản nào' + (f === 'all' ? '.' : ' khớp bộ lọc.');
     fitRecList();
