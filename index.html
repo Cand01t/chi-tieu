@@ -150,7 +150,7 @@ var AUTH = (function () {
   .quick button { border:1px solid var(--line); background:var(--field); color:var(--ink); border-radius:999px; padding:6px 12px; font:500 13px var(--sans); transition:background .15s, border-color .15s; }
   .quick button:active { background:var(--btn); border-color:var(--btn); color:var(--btnink); }
   .quick button:disabled { opacity:.45; }
-  .chips { display:grid; grid-template-columns:repeat(6,1fr); grid-auto-rows:68px; gap:8px; margin:14px 0; }
+  .chips { display:grid; grid-template-columns:repeat(6,1fr); grid-auto-rows:68px; gap:10px; margin:18px 0; }
   .chip { border:1px solid var(--line); background:var(--field); color:var(--ink); border-radius:14px; padding:6px 6px; font:500 13.5px/1.2 var(--sans); text-align:center; display:flex; align-items:center; justify-content:center; height:100%;
           transition:transform .12s, background .15s, border-color .15s, box-shadow .15s; }
   .chip:active { transform:scale(.96); }
@@ -160,7 +160,7 @@ var AUTH = (function () {
   .dbtn, .save, .opt { background:var(--btn); color:var(--btnink); border:1px solid var(--btn); font-family:var(--sans); transition:transform .12s, background .15s, box-shadow .15s; }
   .dbtn:active, .save:active, .opt:active { transform:scale(.97); background:var(--btnhi); }
   .dbtn { border-radius:12px; padding:9px 8px; font-size:12.5px; flex:0 0 auto; font-weight:700; white-space:nowrap; }
-  .save { width:100%; margin-top:14px; border-radius:16px; padding:15px; font-size:16.5px; font-weight:700; letter-spacing:.01em;
+  .save { width:100%; margin-top:20px; border-radius:16px; padding:15px; font-size:16.5px; font-weight:700; letter-spacing:.01em;
           box-shadow:none; }
   .save:disabled { opacity:.5; box-shadow:none; }
   .opt { width:100%; text-align:left; border-radius:14px; padding:11px 13px; margin-top:8px; font-size:14px; }
@@ -169,10 +169,10 @@ var AUTH = (function () {
   .undo { border:1px solid var(--btn); background:transparent; color:var(--pri); border-radius:12px; font:600 13px var(--sans); padding:7px 11px; margin-top:8px; }
 
   /* Ô nhập */
-  .row { display:flex; gap:8px; }
+  .row { display:flex; gap:10px; }
   .fld { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
   .fld > span { font:600 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; color:var(--mute); }
-  .dlbl { font:600 11px var(--sans); letter-spacing:.08em; text-transform:uppercase; color:var(--mute); margin:2px 2px 6px; }
+  .dlbl { font:600 11px var(--sans); letter-spacing:.08em; text-transform:uppercase; color:var(--mute); margin:6px 2px 8px; }
   .dwrap { position:relative; flex:1 1 0; min-width:96px; display:block; }
   .dwrap input[type=date] { position:absolute; inset:0; width:100%; height:100%; opacity:0; padding:0; border:0; }
   .dtxt { display:block; border:1px solid var(--line); border-radius:12px; padding:10px 4px; font:600 13.5px var(--sans); text-align:center; overflow:hidden; letter-spacing:-.01em; background:var(--field); color:var(--ink); white-space:nowrap; }
@@ -206,18 +206,18 @@ var AUTH = (function () {
   .sh-lg { display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:8px; font-size:12px; color:var(--mute); }
   .sh-lg span { display:inline-flex; align-items:center; gap:5px; } .sh-lg i { width:9px; height:9px; border-radius:2px; display:inline-block; }
   #shDetail .lg { font-size:13px; }
-  .ck { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line); cursor:pointer; }
+  .ck { display:flex; align-items:center; gap:12px; padding:14px 0; border-top:1px solid var(--line); cursor:pointer; }
   .ck:first-child, .ck-m + .ck { border-top:none; }
   .ck input { width:20px; height:20px; accent-color:var(--btn); flex:none; margin:0; }
   .ck .nm { flex:1; font-weight:600; font-size:14.5px; } .ck .nm small { display:block; font-weight:500; font-size:12px; color:var(--mute); }
   .ck .am { font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .ck.on .nm, .ck.on .am { color:var(--mute); text-decoration:line-through; }
   .ck-m { font:700 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; color:var(--mute); margin:10px 0 2px; }
-  .totfood { margin-top:10px; } .tf { font:600 13px/1.45 var(--sans); padding:1px 0 1px 10px; border-left:3px solid currentColor; }
+  .totfood { margin:14px 0 4px; } .tf { font:600 13px/1.45 var(--sans); padding:1px 0 1px 10px; border-left:3px solid currentColor; }
   .tf.over { color:var(--over); } .tf.warn { color:var(--warn); } .tf.ok { color:var(--pri); }
   .rl { position:relative; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
   #cats .cdesc { font-size:12px; color:var(--mute); margin-top:2px; }
-  #cats .dots { display:flex; flex-wrap:nowrap; gap:1.5px; margin-top:8px; }
+  #cats .dots { display:flex; flex-wrap:nowrap; gap:1.5px; margin-top:11px; }
   #cats .dots i { flex:1 1 0; min-width:0; max-width:13px; aspect-ratio:1/1; border-radius:50%; background:var(--line) center/78% no-repeat; }
   #cats .dots i.d-x { visibility:hidden; }
   #cats .dots i.d-g { background-color:var(--ok); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.3 5.3l1.8 1.8 3.6-3.9' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
@@ -227,7 +227,7 @@ var AUTH = (function () {
   #cats .dots i.d-t { background:transparent; box-shadow:inset 0 0 0 2px var(--btn); }
   .rc-next { margin-top:8px; padding:8px 10px; border-radius:10px; font-size:13px; font-weight:600; background:color-mix(in srgb, var(--btn) 14%, var(--card)); color:var(--pri); }
   .ck-wait { font-size:12.5px; color:var(--pri); font-weight:600; margin:4px 0 2px; }
-  .qk { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:-4px 0 14px; }
+  .qk { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:-6px 0 20px; }
   .qk button { height:48px; border-radius:12px; border:1px dashed color-mix(in srgb, var(--btn) 55%, var(--line)); background:transparent; color:var(--pri); padding:0 4px;
                display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.2; font-family:var(--sans); }
   .qk button b { font-size:14px; font-weight:700; } .qk button span { font-size:12px; font-weight:500; color:var(--mute); }
@@ -247,21 +247,21 @@ var AUTH = (function () {
   .bar i { display:block; height:100%; background:var(--ok); border-radius:99px; transition:width .6s cubic-bezier(.2,.7,.2,1); }
   .bar i.warn, .bar i.pace { background:var(--warn); }
   .bar i.over { background:var(--over); }
-  .sub { font-size:12px; color:var(--mute); margin-top:3px; }
+  .sub { font-size:12px; color:var(--mute); margin-top:5px; }
   .tot.stack { flex-direction:column; gap:2px; }
   .tot.stack > span:last-child { font:700 22px/1.2 var(--serif); letter-spacing:-.01em; white-space:nowrap; }
   #tot small { font-size:.6em; }
-  .tot { display:flex; justify-content:space-between; font-weight:600; margin-bottom:4px; gap:8px; }
-  .rec { font-size:14px; display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed var(--line); gap:8px; }
+  .tot { display:flex; justify-content:space-between; font-weight:600; margin-bottom:8px; gap:8px; }
+  .rec { font-size:14px; display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px dashed var(--line); gap:8px; }
   .rec:last-child { border-bottom:none; }
   .rec .n { color:var(--mute); font-size:13px; }
-  .dayh { display:flex; justify-content:space-between; font:600 12px var(--sans); color:var(--mute); letter-spacing:.02em; padding:14px 0 4px; position:sticky; top:0; background:var(--card); z-index:1; }
+  .dayh { display:flex; justify-content:space-between; font:600 12px var(--sans); color:var(--mute); letter-spacing:.02em; padding:18px 0 6px; position:sticky; top:0; background:var(--card); z-index:1; }
   .dayh em { font-style:normal; } .rl .dayh:first-child { padding-top:4px; }
-  .smnav { display:flex; align-items:center; justify-content:space-between; margin-top:10px; }
+  .smnav { display:flex; align-items:center; justify-content:space-between; margin-top:12px; }
   .smnav #smLabel { font:700 16px var(--sans); }
   .smarr { width:40px; height:36px; border:none; background:transparent; color:var(--pri); display:flex; align-items:center; justify-content:center; border-radius:10px; }
   .smarr svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; } .smarr:active { background:var(--field); }
-  .smstat { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .smstat { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0 6px; }
   .smstat div { padding:2px 0; } .smstat small { display:block; font:500 11.5px var(--sans); color:var(--mute); } .smstat b { font:700 16px var(--sans); }
   .info-t { border:none; background:none; color:var(--mute); font:500 12.5px var(--sans); padding:8px 0 0; } .info-b { display:none; margin-top:4px; } .info-b.on { display:block; }
   .muted { color:var(--mute); font-size:13px; }
@@ -300,13 +300,13 @@ var AUTH = (function () {
   #assetCard { cursor:pointer; user-select:none; }
   #assetCard .eye { position:absolute; right:16px; top:18px; font:600 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; color:#bfe9e3; opacity:.8; }
   /* Hạng mục gọn */
-  #cats .cat { margin:0; padding:10px 0 9px; border-top:1px solid var(--line); cursor:pointer; }
+  #cats .cat { margin:0; padding:15px 0 14px; border-top:1px solid var(--line); cursor:pointer; }
   #cats .cat:first-child { border-top:none; }
   #cats .cat .top { align-items:center; }
   #cats .cat .top span:first-child { display:inline-flex; align-items:center; gap:8px; }
   #cats .cat .top span:first-child::before { display:none; }
   #cats .cat .top span:last-child { color:var(--ink); font-weight:600; }
-  #cats .cat .bar { height:5px; margin-top:7px; }
+  #cats .cat .bar { height:5px; margin-top:10px; }
   #cats .cat .sub { display:none; margin-top:6px; }
   #cats .cat.open .sub { display:block; }
   #cats .cat.over .top span:first-child::before { background:var(--over); } #cats .cat.over .top span:last-child { color:var(--over); }
@@ -334,7 +334,7 @@ var AUTH = (function () {
   .sy-mo div.miss i { border-color:var(--over); }
   .sy-mo div.now { color:var(--ink); }
   /* Quỹ gộp */
-  .fund { padding:11px 0 10px; border-top:1px dashed var(--line); }
+  .fund { padding:15px 0 14px; border-top:1px dashed var(--line); }
   .fund:first-of-type { border-top:none; padding-top:4px; }
   .frow { display:flex; justify-content:space-between; align-items:center; font-weight:600; cursor:pointer; gap:8px; }
   .frow .fname { display:inline-flex; align-items:center; gap:8px; }
@@ -568,7 +568,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 64</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 65</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
