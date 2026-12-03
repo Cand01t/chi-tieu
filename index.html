@@ -150,7 +150,7 @@ var AUTH = (function () {
   .quick button { border:1px solid var(--line); background:var(--field); color:var(--ink); border-radius:999px; padding:6px 12px; font:500 13px var(--sans); transition:background .15s, border-color .15s; }
   .quick button:active { background:var(--btn); border-color:var(--btn); color:var(--btnink); }
   .quick button:disabled { opacity:.45; }
-  .chips { display:grid; grid-template-columns:repeat(3,1fr); grid-auto-rows:68px; gap:8px; margin:14px 0; }
+  .chips { display:grid; grid-template-columns:repeat(6,1fr); grid-auto-rows:68px; gap:8px; margin:14px 0; }
   .chip { border:1px solid var(--line); background:var(--field); color:var(--ink); border-radius:14px; padding:6px 6px; font:500 13.5px/1.2 var(--sans); text-align:center; display:flex; align-items:center; justify-content:center; height:100%;
           transition:transform .12s, background .15s, border-color .15s, box-shadow .15s; }
   .chip:active { transform:scale(.96); }
@@ -235,7 +235,7 @@ var AUTH = (function () {
   .chip svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex:none; }
   .chip svg .f { fill:currentColor; stroke:none; }
   .chip.ic { display:flex; flex-direction:column; gap:4px; align-items:center; justify-content:center; line-height:1.15; }
-  .chip.inlink.ic { flex-direction:row; justify-content:flex-start; gap:8px; }
+  .chips .chip { grid-column:span 2; }
   .w.warn { color:var(--warn); border-left-color:var(--warn); }
   .w.pace { color:var(--pace); border-left-color:var(--pace); }
 
@@ -423,14 +423,14 @@ var AUTH = (function () {
       <button class="chip ic" data-c="mua_sam"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><span>Mua sắm &amp; quà</span></button>
       <button class="chip ic" data-c="ca_nhan"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 8a8 8 0 0 0-14-1.5M5 4v3h3"/><path d="M5 16a8 8 0 0 0 14 1.5M19 20v-3h-3"/><path d="M12 8.5v3.5l2 1.5"/></svg><span>Hằng tháng</span></button>
       <button class="chip ic" data-c="suc_khoe"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Y tế</span></button>
-      <button class="chip ic" data-c="du_phong" style="grid-column:2"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17" r=".7" class="f"/></svg><span>Đột xuất</span></button>
+      <button class="chip ic" data-c="du_phong" style="grid-column:2 / span 2"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17" r=".7" class="f"/></svg><span>Đột xuất</span></button>
+      <button class="chip ic" data-c="thu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 16.5v3h15v-3"/></svg><span>Tiền vào</span></button>
     </div>
     <div class="qk" id="quickAdd">
       <button type="button" data-a="20000" data-c="an" data-n="Cafe sáng"><b>20k</b><span>Cafe sáng</span></button>
       <button type="button" data-a="25000" data-c="an" data-n="Cafe trưa"><b>25k</b><span>Cafe trưa</span></button>
       <button type="button" data-a="70000" data-c="di_chuyen" data-n="Đổ xăng"><b>70k</b><span>Đổ xăng</span></button>
     </div>
-    <button class="chip inlink ic" data-c="thu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 16.5v3h15v-3"/></svg><span>Ghi tiền vào (lương thêm, hoàn tiền…)</span></button>
     <div class="dlbl">Ngày chi</div>
     <div class="row" style="align-items:center">
       <label class="dwrap"><span class="dtxt" id="dateTxt"></span><input type="date" id="date" min="2026-12-01"></label>
@@ -568,7 +568,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 62</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 64</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -951,7 +951,7 @@ var AUTH = (function () {
     if (s.extFunds) ex.push(fmt(s.extFunds) + 'đ lấy từ quỹ du lịch/y tế');
     if (s.extNext) ex.push(fmt(s.extNext) + 'đ trừ vào ' + nxm);
     $('totext').innerHTML = ex.length ? 'Ngoài ngân sách tháng này: <b>' + fmt((s.extSaving || 0) + (s.extFunds || 0) + (s.extNext || 0)) + 'đ</b><br>' + ex.join(' · ') : '';
-    $('totext').style.display = ex.length ? '' : 'none';
+    $('totext').style.display = 'none';   // bỏ dòng "Ngoài ngân sách tháng này" 
     if (s.fund) {
       var fp = s.fund.semester ? s.fund.balance / s.fund.semester : 0;
       $('fbal').textContent = fmt(s.fund.balance) + 'đ · ' + Math.round(fp * 100) + '%';
