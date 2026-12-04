@@ -569,13 +569,31 @@ var AUTH = (function () {
     <button class="opt" id="dBtn" style="text-align:center"><b>Tạo sổ</b><small>Ghi thêm 1 dòng vào sheet “Danh mục sổ”</small></button>
   </div>
 
+  <div class="card">
+    <div class="tot"><span>Mua chứng chỉ quỹ</span><span id="cqSave" class="muted"></span></div>
+    <div class="row" style="margin-top:8px">
+      <input class="note" id="cqAmt" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Số tiền mua (vd 3m9)">
+    </div>
+    <div class="sub" id="cqPrev"></div>
+    <div class="row" style="margin-top:8px;gap:8px">
+      <input class="note" id="cqCode" value="DCDS" list="cqCodes" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Mã quỹ (vd DCDS)">
+      <datalist id="cqCodes"><option>DCDS</option><option>VESAF</option><option>SSISCA</option><option>VCBF-BCF</option><option>VMEEF</option><option>MAGEF</option><option>BVFED</option><option>E1VFVN30</option></datalist>
+    </div>
+    <div class="row" style="margin-top:8px;gap:8px">
+      <input class="note" id="cqUnits" inputmode="decimal" placeholder="Số CCQ">
+      <input class="note" id="cqPrice" inputmode="decimal" placeholder="Giá mua/CCQ">
+    </div>
+    <div class="sub">Nên điền số CCQ (xem trong app mua quỹ) để app tính lời/lỗ. Giá NAV tự cập nhật trước email ngày 3 hằng tháng (Fmarket), sửa tay được trong sheet “Giá NAV”.</div>
+    <button class="opt" id="cqBtn" style="text-align:center"><b>Ghi mua quỹ</b><small>Tính vào tiền tiết kiệm tháng này</small></button>
+  </div>
+
   <div class="card" id="ahCard">
     <div class="tot"><span>Sổ tiết kiệm tăng/giảm</span><span class="muted" style="font-weight:500;font-size:12px">6 tháng gần nhất</span></div>
     <div id="ahChart" style="margin-top:6px"><p class="muted">Đang tải…</p></div>
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 71</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 75</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -905,6 +923,7 @@ var AUTH = (function () {
       var parts = [];
       if (a.savings != null) parts.push('Tiết kiệm ' + short(a.savings));
       if (a.gold != null) parts.push('Vàng ' + short(a.gold));
+      if (a.fund != null) parts.push('Quỹ ' + short(a.fund));
       if (a.gain != null) parts.push('lãi/lỗ đến nay ' + (a.gain >= 0 ? '+' : '−') + short(Math.abs(a.gain)));
       AS.sub = parts.join(' · ');
       AS.gain = a.monthGain;
@@ -1258,10 +1277,38 @@ var AUTH = (function () {
     var v = parseAmount(this.value);
     $('dPrev').textContent = this.value ? (v ? '= ' + fmt(v) + 'đ' : 'Không hiểu số tiền – thử 13m157 hoặc 13.157.000') : '';
   });
+  var fDirty = false;
   function fillDeposit(s) {
-    if (s.saving != null) $('dSave').textContent = s.savingLeft > 0 ? 'Còn cần: ' + short(s.savingLeft) : 'Tháng này đã đủ ✓';
-    if (!dDirty && s.saving != null) { $('dAmt').value = s.savingLeft > 0 ? fmt(s.savingLeft) : ''; $('dPrev').textContent = s.savingLeft > 0 ? 'Mặc định = số tiết kiệm tháng này còn phải chuyển (sửa được).' : 'Tháng này đã chuyển đủ ' + fmt(s.savingDone) + 'đ.'; }
+    var fs = s.fundSplit || { depLeft: s.savingLeft, fundLeft: 0, share: 0 }, pd = Math.round((1 - fs.share) * 100), pf = Math.round(fs.share * 100);
+    if (fs.mode === 'pause') pd = 100;
+    if (s.saving != null) $('dSave').textContent = s.saving <= 0 ? 'Tháng này không gửi' : fs.depLeft > 0 ? 'Còn cần: ' + short(fs.depLeft) : 'Phần mở sổ đã đủ';
+    if (!dDirty && s.saving != null) { $('dAmt').value = fs.depLeft > 0 ? fmt(fs.depLeft) : ''; $('dPrev').textContent = fs.depLeft > 0 ? 'Mặc định = ' + pd + '% tiền tiết kiệm tháng này còn phải mở sổ (sửa được).' : (s.saving > 0 ? 'Phần mở sổ tháng này đã đủ.' : ''); }
+    var pctTxt = fs.pct != null ? String(Math.round(fs.pct * 1000) / 10).replace('.', ',') + '%' : '';
+    if (s.saving != null) $('cqSave').textContent = fs.mode === 'pause' ? 'Đang ngưng mua' : s.saving <= 0 ? 'Tháng này không gửi' : fs.fundLeft > 0 ? 'Còn cần: ' + short(fs.fundLeft) : 'Phần mua quỹ đã đủ';
+    if (!fDirty && s.saving != null) {
+      $('cqAmt').value = fs.fundLeft > 0 ? fmt(fs.fundLeft) : '';
+      $('cqPrev').textContent = fs.mode === 'pause' ? 'Quỹ đang chiếm ' + pctTxt + ' tổng tài sản (≥ ' + Math.round(fs.cap * 100) + '%) nên tạm ngưng mua, toàn bộ tiền tiết kiệm mở sổ. Khi còn ' + Math.round(fs.resume * 100) + '% sẽ mua lại.'
+        : (fs.fundLeft > 0 ? 'Mặc định = ' + pf + '% tiền tiết kiệm tháng này (sửa được). ' : '') + (pctTxt ? 'Quỹ đang chiếm ' + pctTxt + ' tổng tài sản, ngưng mua khi chạm ' + Math.round(fs.cap * 100) + '%.' : '');
+    }
   }
+  $('cqAmt').addEventListener('input', function () { fDirty = true; var v = parseAmount(this.value); $('cqPrev').textContent = this.value ? (v ? '= ' + fmt(v) + 'đ' : 'Không hiểu số tiền') : ''; });
+  $('cqBtn').onclick = function () {
+    if (busy) return;
+    var b = this, f = { amount: parseAmount($('cqAmt').value), code: $('cqCode').value.trim().toUpperCase(), units: $('cqUnits').value, price: $('cqPrice').value };
+    if (!f.amount) return toast('Nhập số tiền mua.', 'err');
+    if (!f.code) return toast('Nhập mã quỹ.', 'err');
+    if (!b._arm) {
+      b._arm = true; b.querySelector('small').textContent = 'Chạm lần nữa: ' + f.code + ' · ' + fmt(f.amount) + 'đ';
+      setTimeout(function () { b._arm = false; b.querySelector('small').textContent = 'Tính vào tiền tiết kiệm tháng này'; }, 5000);
+      return;
+    }
+    b._arm = false; busy = true;
+    google.script.run.withSuccessHandler(function (s) { SY = null; setTimeout(loadSY, 0);
+      busy = false; fDirty = false; $('cqUnits').value = ''; $('cqPrice').value = '';
+      b.querySelector('small').textContent = 'Tính vào tiền tiết kiệm tháng này';
+      toast(s.fundMsg); render(s);
+    }).withFailureHandler(fail).buyFund(f);
+  };
   $('dBtn').onclick = function () {
     if (busy) return;
     var b = this, f = { amount: parseAmount($('dAmt').value), bank: $('dBank').value, term: $('dTerm').value, rate: $('dRate').value, acct: $('dAcct').value, countSaving: $('dCount').checked };
