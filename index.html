@@ -236,6 +236,8 @@ var AUTH = (function () {
   .chip svg .f { fill:currentColor; stroke:none; }
   .chip.ic { display:flex; flex-direction:column; gap:4px; align-items:center; justify-content:center; line-height:1.15; }
   .chips .chip { grid-column:span 2; }
+  .chips .chip[data-c=thu] { background:transparent; color:var(--mute); border-color:color-mix(in srgb, var(--line) 70%, transparent); }
+  .chips .chip[data-c=thu].on { background:var(--btn); border-color:var(--btn); color:var(--btnink); }
   .w.warn { color:var(--warn); border-left-color:var(--warn); }
   .w.pace { color:var(--pace); border-left-color:var(--pace); }
 
@@ -379,11 +381,6 @@ var AUTH = (function () {
 
   <div id="toast" class="toast"></div>
   <section class="tab on" data-tab="today">
-  <div class="card" id="assetCard">
-    <div class="tot"><span>Tổng tài sản tích lũy</span><span id="asav">…</span></div>
-    <div class="again" id="again" style="display:none"></div>
-    <div class="sub" id="asub"></div>
-  </div>
 
 
   <div class="card" id="rcCard" style="display:none;border:1.5px solid var(--btn)">
@@ -431,15 +428,20 @@ var AUTH = (function () {
       <button type="button" data-a="25000" data-c="an" data-n="Cafe trưa"><b>25k</b><span>Cafe trưa</span></button>
       <button type="button" data-a="70000" data-c="di_chuyen" data-n="Đổ xăng"><b>70k</b><span>Đổ xăng</span></button>
     </div>
+    <div class="row">
+      <input class="note" id="note" placeholder="Ghi chú (tuỳ chọn)">
+    </div>
     <div class="dlbl">Ngày chi</div>
     <div class="row" style="align-items:center">
       <label class="dwrap"><span class="dtxt" id="dateTxt"></span><input type="date" id="date" min="2026-12-01"></label>
       <button class="dbtn" id="dToday">Hôm nay</button><button class="dbtn" id="dYest">Hôm qua</button>
     </div>
-    <div class="row" style="margin-top:8px">
-      <input class="note" id="note" placeholder="Ghi chú (tuỳ chọn)">
-    </div>
     <button class="save" id="save">Lưu</button>
+  </div>
+  <div class="card" id="assetCard">
+    <div class="tot"><span>Tổng tài sản tích lũy</span><span id="asav">…</span></div>
+    <div class="again" id="again" style="display:none"></div>
+    <div class="sub" id="asub"></div>
   </div>
 
   <div id="warnings"></div>
@@ -557,7 +559,7 @@ var AUTH = (function () {
     <div class="row" style="margin-top:8px">
       <input class="note" id="dAcct" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Số TK/số sổ (có thể điền sau)">
     </div>
-    <label class="sub" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="dCount" checked> Tính là tiền tiết kiệm tháng này (bỏ chọn nếu gửi lương tháng 13 hoặc chuyển sổ cũ sang ngân hàng khác)</label>
+    <label class="sub" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="dCount" checked> Tính là tiền tiết kiệm tháng này (bỏ chọn nếu là sổ cũ chuyển sang ngân hàng khác)</label>
     <div class="sub">Mặc định: trả lãi cuối kỳ · tái tục gốc + lãi.</div>
     <button class="opt" id="dBtn" style="text-align:center"><b>Tạo sổ</b><small>Ghi thêm 1 dòng vào sheet “Danh mục sổ”</small></button>
   </div>
@@ -568,7 +570,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 66</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 69</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
