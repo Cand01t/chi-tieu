@@ -570,15 +570,11 @@ var AUTH = (function () {
   </div>
 
   <div class="card">
-    <div class="tot"><span>Mua chứng chỉ quỹ</span><span id="cqSave" class="muted"></span></div>
+    <div class="tot"><span>Mua chứng chỉ quỹ DCDS</span><span id="cqSave" class="muted"></span></div>
     <div class="row" style="margin-top:8px">
       <input class="note" id="cqAmt" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Số tiền mua (vd 3m9)">
     </div>
     <div class="sub" id="cqPrev"></div>
-    <div class="row" style="margin-top:8px;gap:8px">
-      <input class="note" id="cqCode" value="DCDS" list="cqCodes" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Mã quỹ (vd DCDS)">
-      <datalist id="cqCodes"><option>DCDS</option><option>VESAF</option><option>SSISCA</option><option>VCBF-BCF</option><option>VMEEF</option><option>MAGEF</option><option>BVFED</option><option>E1VFVN30</option></datalist>
-    </div>
     <div class="row" style="margin-top:8px;gap:8px">
       <input class="note" id="cqUnits" inputmode="decimal" placeholder="Số CCQ">
       <input class="note" id="cqPrice" inputmode="decimal" placeholder="Giá mua/CCQ">
@@ -593,7 +589,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 75</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 76</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -1294,11 +1290,10 @@ var AUTH = (function () {
   $('cqAmt').addEventListener('input', function () { fDirty = true; var v = parseAmount(this.value); $('cqPrev').textContent = this.value ? (v ? '= ' + fmt(v) + 'đ' : 'Không hiểu số tiền') : ''; });
   $('cqBtn').onclick = function () {
     if (busy) return;
-    var b = this, f = { amount: parseAmount($('cqAmt').value), code: $('cqCode').value.trim().toUpperCase(), units: $('cqUnits').value, price: $('cqPrice').value };
+    var b = this, f = { amount: parseAmount($('cqAmt').value), code: (LASTSRV && LASTSRV.fundSplit && LASTSRV.fundSplit.code) || 'DCDS', units: $('cqUnits').value, price: $('cqPrice').value };
     if (!f.amount) return toast('Nhập số tiền mua.', 'err');
-    if (!f.code) return toast('Nhập mã quỹ.', 'err');
     if (!b._arm) {
-      b._arm = true; b.querySelector('small').textContent = 'Chạm lần nữa: ' + f.code + ' · ' + fmt(f.amount) + 'đ';
+      b._arm = true; b.querySelector('small').textContent = 'Chạm lần nữa để ghi ' + fmt(f.amount) + 'đ';
       setTimeout(function () { b._arm = false; b.querySelector('small').textContent = 'Tính vào tiền tiết kiệm tháng này'; }, 5000);
       return;
     }
