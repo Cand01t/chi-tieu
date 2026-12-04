@@ -258,7 +258,12 @@ var AUTH = (function () {
   .rec:last-child { border-bottom:none; }
   .rec .n { color:var(--mute); font-size:13px; }
   .dayh { display:flex; justify-content:space-between; font:600 12px var(--sans); color:var(--mute); letter-spacing:.02em; padding:18px 0 6px; position:sticky; top:0; background:var(--card); z-index:1; }
-  .dayh em { font-style:normal; } .rl .dayh:first-child { padding-top:4px; }
+  .dayh em { font-style:normal; } .rl .dg:first-child .dayh { padding-top:4px; }
+  .dayh { cursor:pointer; user-select:none; } .dayh small { font-weight:500; text-transform:none; letter-spacing:0; }
+  .dgb { display:none; } .dg.open .dgb { display:block; }
+  .dayh .chev { display:inline-block; width:7px; height:7px; border-right:1.8px solid currentColor; border-bottom:1.8px solid currentColor; transform:rotate(-45deg); margin:0 9px 2px 1px; transition:transform .15s; }
+  .dg.open .dayh .chev { transform:rotate(45deg); margin-bottom:4px; }
+  .dg:not(.open) .dayh { padding-bottom:12px; border-bottom:1px solid var(--line); }
   .smnav { display:flex; align-items:center; justify-content:space-between; margin-top:12px; }
   .smnav #smLabel { font:700 16px var(--sans); }
   .smarr { width:40px; height:36px; border:none; background:transparent; color:var(--pri); display:flex; align-items:center; justify-content:center; border-radius:10px; }
@@ -570,7 +575,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 69</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 70</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -1104,22 +1109,32 @@ var AUTH = (function () {
     var sname = function (n) { return /^Ăn uống/.test(n) ? 'Ăn uống' : /^Dự phòng/.test(n) ? 'Đột xuất' : n; };
     var groups = [], gi = {};
     list.forEach(function (r) { if (!(r.date in gi)) { gi[r.date] = groups.length; groups.push({ d: r.date, out: 0, inc: 0, rows: [] }); } var g = groups[gi[r.date]]; g.rows.push(r); if (r.income) g.inc += r.amount; else if (!r.move) g.out += r.amount; });
+    var tdy = new Date(), tdl = ('0' + tdy.getDate()).slice(-2) + '/' + ('0' + (tdy.getMonth() + 1)).slice(-2);
+    var defOpen = groups.some(function (g) { return g.d === tdl; }) ? tdl : (groups[0] ? groups[0].d : '');
+    if (smOpenKey !== smData.month + defOpen) { smOpenKey = smData.month + defOpen; smOpen = {}; smOpen[defOpen] = true; }
     $('recent').innerHTML = list.length ? '<div class="rl" id="recList">' + groups.map(function (g) {
       var dd = Number(g.d.split('/')[0]), mm = Number(g.d.split('/')[1]) || smM, yy = mm > smM ? smY - 1 : smY, wd = WD[new Date(yy, mm - 1, dd).getDay()];
-      return '<div class="dayh"><span style="text-transform:uppercase">' + wd + ' ' + g.d + '</span><span>' + (g.out ? '−' + short(g.out) : '') + (g.inc ? (g.out ? ' · ' : '') + '<em style="color:var(--ok)">+' + short(g.inc) + '</em>' : '') + '</span></div>' + g.rows.map(function (r) {
+      return '<div class="dg' + (smOpen[g.d] ? ' open' : '') + '" data-d="' + g.d + '"><div class="dayh" role="button"><span style="text-transform:uppercase"><i class="chev"></i>' + (g.d === tdl ? 'Hôm nay · ' : '') + wd + ' ' + g.d + '<small> · ' + g.rows.length + ' khoản</small></span><span>' + (g.out ? '−' + short(g.out) : '') + (g.inc ? (g.out ? ' · ' : '') + '<em style="color:var(--ok)">+' + short(g.inc) + '</em>' : '') + '</span></div><div class="dgb">' + g.rows.map(function (r) {
       return '<div class="rec"><span>' + r.name + (r.note ? '<div class="n">' + r.note + '</div>' : '') + '</span>' +
         '<span style="white-space:nowrap;color:' + (r.income ? 'var(--ok)' : r.move ? 'var(--pri)' : r.amount > 700000 ? 'var(--over)' : 'var(--ink)') + '">' + (r.income ? '+' : r.move ? '→ ' : '−') + fmt(r.amount) + 'đ</span></div>';
-      }).join('');
+      }).join('') + '</div></div>';
     }).join('') + '</div>' + smFoot(f, list.length, tin, tout)
       : 'Không có khoản nào' + (f === 'all' ? '.' : ' khớp bộ lọc.');
+    var rl = $('recList');
+    if (rl) rl.addEventListener('click', function (e) {
+      var h = e.target.closest('.dayh'); if (!h) return;
+      var g = h.parentNode; g.classList.toggle('open'); smOpen[g.dataset.d] = g.classList.contains('open'); fitRecList();
+    });
     fitRecList();
   }
-  /* Danh sách cuộn: mỗi khung hiện 10 khoản */
+  var smOpen = {}, smOpenKey = '';
+  /* Danh sách cuộn: mỗi khung hiện tối đa ~12 dòng (tiêu đề ngày + khoản đang mở) */
   function fitRecList() {
     var el = $('recList'); if (!el) return;
     el.style.maxHeight = 'none';
-    var rows = el.querySelectorAll('.rec'); if (rows.length <= 10) return;
-    var r = rows[10], pv = r.previousElementSibling, h = (pv && pv.classList.contains('dayh') ? pv : r).offsetTop;
+    var vis = [].filter.call(el.querySelectorAll('.dayh, .dg.open .rec'), function (x) { return x.offsetParent !== null; });
+    if (vis.length <= 12) return;
+    var h = vis[12].getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
     if (h > 0) el.style.maxHeight = h + 'px';
   }
   document.querySelectorAll('.tabbar button').forEach(function (b) { b.addEventListener('click', function () { setTimeout(fitRecList, 50); }); });
