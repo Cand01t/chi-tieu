@@ -471,7 +471,7 @@ var AUTH = (function () {
     </div>
     <div class="smstat" id="sumIO"></div>
     <div class="row" style="margin-top:8px">
-      <select class="note" id="smFilter"><option value="all">Tất cả</option><option value="in">Chỉ khoản thu</option><option value="out">Chỉ khoản chi</option><option value="move">Chỉ góp quỹ &amp; mở sổ</option></select>
+      <select class="note" id="smFilter"><option value="all">Tất cả</option><option value="in">Thu nhập (lương + tiền vào)</option><option value="out">Chỉ khoản chi</option><option value="move">Chỉ góp quỹ &amp; mở sổ</option></select>
     </div>
     <div id="recent" class="muted" style="margin-top:6px">–</div>
     <button class="undo" id="undo">↶ Xóa khoản vừa nhập</button>
@@ -589,7 +589,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 76</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 78</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -1098,7 +1098,7 @@ var AUTH = (function () {
     if (!smCatsDone && s.cats) {
       var sel = $('smFilter');
       s.cats.forEach(function (c) { var o = document.createElement('option'); o.value = 'c:' + c.name; o.textContent = c.name; sel.appendChild(o); });
-      ['Tiền vào', 'Lương', 'Chi cố định', 'Quỹ HSU', 'Quỹ y tế', 'Quỹ du lịch', 'Mở sổ tiết kiệm'].forEach(function (n) { var o = document.createElement('option'); o.value = 'c:' + n; o.textContent = n; sel.appendChild(o); });
+      [['c:Chi cố định', 'Chi cố định'], ['g:quy', 'Góp quỹ (HSU, y tế, du lịch)'], ['g:tk', 'Tiết kiệm (sổ + chứng chỉ quỹ)']].forEach(function (x) { var o = document.createElement('option'); o.value = x[0]; o.textContent = x[1]; sel.appendChild(o); });
       smCatsDone = true;
     }
     smCurData = { month: s.sumMonth, label: s.month, items: s.recent, sumIn: s.sumIn, sumOut: s.sumOut, sumMove: s.sumMove, foot: s.sumFoot };
@@ -1116,6 +1116,8 @@ var AUTH = (function () {
     var f = $('smFilter').value;
     var list = smData.items.filter(function (r) {
       if (f === 'in') return r.income; if (f === 'out') return !r.income && !r.move; if (f === 'move') return r.move;
+      if (f === 'g:quy') return r.move && /^Quỹ /.test(r.name);
+      if (f === 'g:tk') return r.name === 'Mở sổ tiết kiệm' || r.name === 'Mua chứng chỉ quỹ';
       if (f.indexOf('c:') === 0) { var n = f.substr(2); return n === 'Lương' ? /^Lương/.test(r.name) : r.name === n; }
       return true;
     });
