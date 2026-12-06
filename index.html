@@ -118,6 +118,8 @@ var AUTH = (function () {
          font-variant-numeric:tabular-nums; }
   .wrap { max-width:480px; margin:0 auto; padding:12px 16px 48px; }
   h1 { font:600 17px/1.1 var(--serif); letter-spacing:0; margin:0 2px 6px; display:flex; justify-content:space-between; align-items:center; }
+  h1.brand { justify-content:center; gap:8px; }
+  h1.brand img { width:26px; height:26px; border-radius:7px; flex:none; }
   h1 small { font:500 12px var(--sans); letter-spacing:.02em; color:var(--pri); background:var(--card); border:1px solid var(--line); padding:5px 10px; border-radius:999px; }
 
   /* Thẻ */
@@ -227,10 +229,10 @@ var AUTH = (function () {
   #cats .dots i.d-t { background:transparent; box-shadow:inset 0 0 0 2px var(--btn); }
   .rc-next { margin-top:8px; padding:8px 10px; border-radius:10px; font-size:13px; font-weight:600; background:color-mix(in srgb, var(--btn) 14%, var(--card)); color:var(--pri); }
   .ck-wait { font-size:12.5px; color:var(--pri); font-weight:600; margin:4px 0 2px; }
-  .qk { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:-6px 0 20px; }
-  .qk button { height:48px; border-radius:12px; border:1px dashed color-mix(in srgb, var(--btn) 55%, var(--line)); background:transparent; color:var(--pri); padding:0 4px;
-               display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.2; font-family:var(--sans); }
-  .qk button b { font-size:14px; font-weight:700; } .qk button span { font-size:12px; font-weight:500; color:var(--mute); }
+  .qk { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:-6px 0 20px; }
+  .qk button { height:32px; border-radius:10px; border:1px dashed color-mix(in srgb, var(--btn) 55%, var(--line)); background:transparent; color:var(--pri); padding:0 4px;
+               display:flex; flex-direction:row; gap:5px; align-items:center; justify-content:center; line-height:1.2; font-family:var(--sans); }
+  .qk button b { font-size:13px; font-weight:700; } .qk button span { font-size:11.5px; font-weight:500; color:var(--mute); }
   .qk button:active { background:color-mix(in srgb, var(--btn) 16%, transparent); }
   .chip svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex:none; }
   .chip svg .f { fill:currentColor; stroke:none; }
@@ -286,20 +288,24 @@ var AUTH = (function () {
   .wrap { padding-bottom:110px !important; }
   .tab { display:none; } .tab.on { display:block; }
   .tabbar { position:fixed; left:0; right:0; bottom:0; z-index:40; display:flex; justify-content:center; gap:6px;
-            padding:8px 12px calc(10px + env(safe-area-inset-bottom)); background:color-mix(in srgb, var(--card) 86%, transparent);
+            padding:5px 12px calc(6px + env(safe-area-inset-bottom)); background:color-mix(in srgb, var(--card) 86%, transparent);
             -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); border-top:1px solid var(--line); }
-  .tabbar button { flex:1; max-width:150px; border:none; background:transparent; color:var(--mute); font:600 12px var(--sans); padding:4px 6px; display:flex; flex-direction:column; align-items:center; gap:3px; transition:color .15s; }
-  .tabbar button i { display:flex; align-items:center; justify-content:center; width:58px; height:30px; border-radius:15px; transition:background .15s; }
-  .tabbar button svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .tabbar button { flex:1; max-width:150px; border:none; background:transparent; color:var(--mute); font:600 11px var(--sans); padding:1px 6px; display:flex; flex-direction:column; align-items:center; gap:1px; transition:color .15s; }
+  .tabbar button i { display:flex; align-items:center; justify-content:center; width:50px; height:24px; border-radius:12px; transition:background .15s; }
+  .tabbar button svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
   .tabbar button svg .f { fill:currentColor; stroke:none; }
   .tabbar button.on { color:var(--ink); } .tabbar button.on i { background:color-mix(in srgb, var(--btn) 28%, transparent); }
-  .toast { position:fixed; top:auto; bottom:calc(84px + env(safe-area-inset-bottom)); left:14px; right:14px; margin:0 auto; max-width:452px; box-sizing:border-box; z-index:60;
+  .toast { position:fixed; top:auto; bottom:calc(61px + env(safe-area-inset-bottom)); left:14px; right:14px; margin:0 auto; max-width:452px; box-sizing:border-box; z-index:60;
            background:#0f2d2a !important; color:#fff !important; border-radius:14px; padding:12px 14px; font:500 14px/1.4 var(--sans);
            align-items:center; gap:10px; box-shadow:0 14px 34px -10px rgba(0,0,0,.55); overflow-wrap:anywhere; }
   .toast.show { display:flex; animation:snk .25s both; }
   @keyframes snk { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
   .toast .ti { width:24px; height:24px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font:700 14px var(--sans); background:#2ccfc2; color:#032420; }
   .toast.err .ti { background:#ff7d6e; color:#3a1b17; }
+  .toast.wait .ti { background:none; border:2.5px solid rgba(44,207,194,.3); border-top-color:#2ccfc2; box-sizing:border-box; animation:tspin .8s linear infinite; }
+  .toast .tw { flex:none; font:500 13px var(--sans); color:#9fd9d3; padding-left:8px; }
+  @keyframes tspin { to { transform:rotate(360deg); } }
+  #save.saving, #quickAdd.saving button { opacity:.45; pointer-events:none; }
   .toast .tt { flex:1; } .toast .tt b { font-weight:700; }
   .toast .ta { border:none; background:none; color:#5fe0d4; font:700 14px var(--sans); padding:6px 2px 6px 8px; flex:none; }
   @media (prefers-color-scheme: dark) { .toast { background:#e3f1ee !important; color:#0f2d2a !important; } .toast .ta { color:#0b7f77; } .toast .ti { background:#0b7f77; color:#fff; } }
@@ -382,7 +388,7 @@ var AUTH = (function () {
 <div id="syncPill" style="display:none;position:fixed;top:10px;right:10px;z-index:998;background:var(--btn);color:var(--btnink);font:600 12px var(--sans);padding:5px 10px;border-radius:999px;box-shadow:var(--shadow)">Đang cập nhật…</div>
 
 <div class="wrap">
-  <h1>Chi tiêu</h1>
+  <h1 class="brand"><img src="icon-192.png" alt="" width="26" height="26">Chi tiêu</h1>
 
   <div id="toast" class="toast"></div>
   <section class="tab on" data-tab="today">
@@ -589,7 +595,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 78</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 82</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -869,12 +875,12 @@ var AUTH = (function () {
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   // Thanh thông báo dưới đáy. html: cho phép <b>; act = { label, fn } (vd Hoàn tác)
   function toast(msg, type, act, html) {
-    var t = $('toast'), err = type === 'err', txt = String(msg);
-    t.innerHTML = '<span class="ti">' + (err ? '!' : '✓') + '</span><span class="tt">' + (html ? txt : esc(txt)) + '</span>' + (act ? '<button class="ta" type="button">' + esc(act.label) + '</button>' : '');
-    t.className = 'toast show ' + (err ? 'err' : 'ok');
+    var t = $('toast'), err = type === 'err', wait = type === 'wait', txt = String(msg);
+    t.innerHTML = '<span class="ti">' + (err ? '!' : wait ? '' : '✓') + '</span><span class="tt">' + (html ? txt : esc(txt)) + '</span>' + (act ? '<button class="ta" type="button">' + esc(act.label) + '</button>' : '');
+    t.className = 'toast show ' + (err ? 'err' : wait ? 'ok wait' : 'ok');
     if (act) t.querySelector('.ta').onclick = function () { clearTimeout(t._h); t.className = 'toast'; act.fn(); };
     var plain = txt.replace(/<[^>]+>/g, '');
-    clearTimeout(t._h); t._h = setTimeout(function () { t.className = 'toast'; }, act ? 6000 : plain.length > 80 ? 8000 : 4000);
+    clearTimeout(t._h); t._h = setTimeout(function () { t.className = 'toast'; }, wait ? 45000 : act ? 6000 : plain.length > 80 ? 8000 : 4000);
   }
 
   /* Checklist khoản cố định & gửi quỹ: tick xong mới ghi nhận */
@@ -1025,36 +1031,43 @@ var AUTH = (function () {
   }
   function fail(e) { busy = false; $('save').disabled = false; toast(e && e.message ? e.message : String(e), 'err'); }
 
+  var saving = false, lastFail = null;   // lastFail: khoản vừa lỗi → bấm Lưu lại dùng cùng mã, server không ghi trùng
+  function setSaving(on) { saving = on; $('save').classList.toggle('saving', on); $('quickAdd').classList.toggle('saving', on); }
+  function newRid() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); }
   $('save').onclick = function () {
-    if (busy) return;
+    if (busy || saving) return;
     var amount = parseAmount($('amount').value);
     if (!amount) return toast('Nhập số tiền trước.', 'err');
     if (!cat) return toast('Chọn hạng mục.', 'err');
     var note = $('note').value, date = $('date').value, k = cat;
-    // Hiện kết quả ngay trên máy, server xử lý ở nền
+    var sig = [amount, k, note, date].join('|');
+    var rid = lastFail && lastFail.sig === sig ? lastFail.rid : newRid();
+    lastFail = null;
+    // Hiện số liệu ngay trên máy; dấu ✓ chỉ hiện khi server đã ghi xong
     var opt = optimistic(LASTSRV, k, amount, date);
-    var job = { done: false, ok: false, undo: false };
+    var job = { done: false, ok: false };
     function undoNow() {
       busy = true;
       google.script.run.withSuccessHandler(function (s) { busy = false; toast('Đã hoàn tác ' + fmt(s.undone.amount) + 'đ (' + s.undone.name + ').'); render(s); }).withFailureHandler(fail).undoLast();
     }
     var label = k === 'thu' ? 'Tiền vào' : (opt ? opt.name : '');
-    toast('<b>' + fmt(amount) + 'đ</b>' + (label ? ' · ' + esc(label) : ''), 'ok', { label: 'Hoàn tác', fn: function () {
-      if (job.done) { if (job.ok) undoNow(); } else { job.undo = true; if (LASTSRV) render(LASTSRV); }
-    } }, true);
+    var head = '<b>' + fmt(amount) + 'đ</b>' + (label ? ' · ' + esc(label) : '');
+    setSaving(true);
+    toast(head, 'wait', null, true); $('toast').insertAdjacentHTML('beforeend', '<span class="tw">Đang lưu…</span>');
     $('amount').value = ''; $('note').value = ''; $('ocrPick').style.display = 'none';
     if (opt) render(opt.state);
     google.script.run.withSuccessHandler(function (s) {
-      job.done = true; job.ok = true;
-      if (job.undo) { undoNow(); return; }
+      job.done = true; job.ok = true; setSaving(false);
       render(s);
-      if (s.autoMsg) toast('<b>' + fmt(s.saved.amount) + 'đ</b> · ' + esc(s.saved.name) + '. ' + esc(s.autoMsg), 'ok', { label: 'Hoàn tác', fn: undoNow }, true);
+      toast(head, 'ok', { label: 'Hoàn tác', fn: undoNow }, true);
     }).withFailureHandler(function (e) {
-      job.done = true;
+      job.done = true; setSaving(false);
+      lastFail = { sig: sig, rid: rid };
       if (LASTSRV) render(LASTSRV);
       if (!$('amount').value) { $('amount').value = fmt(amount); $('note').value = note; }
-      toast('Chưa lưu được: ' + (e && e.message ? e.message : e), 'err');
-    }).addExpense({ amount: amount, cat: k, note: note, date: date });
+      var m = e && e.message ? e.message : String(e);
+      toast(/kết nối|fetch|network/i.test(m) ? 'Chưa lưu – mất mạng. Bấm Lưu lại, không sợ trùng.' : 'Chưa lưu được: ' + m, 'err');
+    }).addExpense({ amount: amount, cat: k, note: note, date: date, rid: rid });
   };
 
   $('undo').onclick = function () {
