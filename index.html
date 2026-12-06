@@ -326,6 +326,7 @@ var AUTH = (function () {
   #cats .cat.warn .top span:first-child::before, #cats .cat.pace .top span:first-child::before { background:var(--warn); }
   #cats .cat.warn .top span:last-child, #cats .cat.pace .top span:last-child { color:var(--warn); }
   #cats .cat .wn { color:var(--over); font-weight:600; } #cats .cat.warn .wn, #cats .cat.pace .wn { color:var(--warn); }
+  #cats .cat .mv { margin-top:3px; }
   #cats .cat .wn.lv-pace, #cats .cat .wn.lv-warn { color:var(--warn); } #cats .cat .wn.lv-over { color:var(--over); } #cats .cat .wn.lv-info { color:var(--ink); font-weight:500; }
   /* Tiền vào tách khỏi chip chi */
   .chip.inlink { display:block; width:100%; height:auto; margin:-4px 0 12px; text-align:left; background:transparent; border:1px dashed var(--line); color:var(--pri); padding:9px 12px; font:600 13px var(--sans); box-shadow:none; }
@@ -596,7 +597,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 87</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 88</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -999,9 +1000,13 @@ var AUTH = (function () {
       .map(function (o) {
       var c = o.c, pct = Math.min(100, Math.round(c.pct * 100));
       var sub = 'Đã chi ' + short(c.spent) + ' / ' + short(c.limit);
-      if (c.perDay != null && c.leftDays > 0) sub += ' · nên chi ≤ ' + short(c.perDay) + '/' + c.dayLabel + ' (' + c.leftDays + ' ngày còn lại)';
+      if (c.perDay != null && c.leftDays > 0) sub += ' · nên chi ≤ ' + short(c.perDay) + '/ngày (' + c.leftDays + ' ngày còn lại)';
       if (c.note) sub += ' · ' + c.note;
-      if (c.baseLimit != null && c.limit !== c.baseLimit) sub += ' · định mức điều chỉnh ' + (c.limit > c.baseLimit ? '+' : '−') + short(Math.abs(c.limit - c.baseLimit));
+      var mvs = '';
+      if (c.toBuf != null) {   // Dự phòng là khoản trung gian: tiền lấy ra → vào Dự phòng; tiền bù → từ Dự phòng
+        if (c.toBuf > 0) mvs += '<div class="mv">Đã đưa ' + short(c.toBuf) + ' vào Dự phòng' + (c.keepNote ? ' (' + c.keepNote + ')' : '') + '</div>';
+        if (c.fromBuf > 0) mvs += '<div class="mv">Nhận ' + short(c.fromBuf) + ' từ Dự phòng</div>';
+      } else if (c.baseLimit != null && c.limit !== c.baseLimit) sub += ' · định mức điều chỉnh ' + (c.limit > c.baseLimit ? '+' : '−') + short(Math.abs(c.limit - c.baseLimit));
       var ws = (catWarn[c.key] || []).map(function (x) { return '<div class="wn lv-' + x.lv + '">' + x.t + '</div>'; }).join('');
       var right = c.left < 0 ? (c.key === 'du_phong' ? 'thiếu ' : 'vượt ') + short(-c.left) : 'còn ' + short(c.left);
       if (c.todayOff) right = '';
@@ -1012,7 +1017,7 @@ var AUTH = (function () {
       return '<div class="cat ' + (c.level || 'ok') + (openCats[c.key] ? ' open' : '') + '" data-k="' + c.key + '"><div class="top"><span><em class="cn">' + c.name + (c.dayRate ? ' <small class="pd">(' + short(c.dayRate) + ' / ngày)</small>' : '') + '</em></span><span>' + right + '</span></div>' +
              (c.dots ? '<div class="dots">' + c.dots.map(function (d) { return '<i class="d-' + d + '"></i>'; }).join('') + '</div>'
                      : '<div class="bar"><i class="' + c.level + '" style="width:' + pct + '%"></i></div>') +
-             '<div class="sub">' + (c.desc ? '<div class="cdesc">' + c.desc + '</div>' : '') + ws + sub + '</div></div>';
+             '<div class="sub">' + (c.desc ? '<div class="cdesc">' + c.desc + '</div>' : '') + ws + sub + mvs + '</div></div>';
     }).join('');
 
     smOnState(s);
