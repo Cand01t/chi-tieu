@@ -326,6 +326,7 @@ var AUTH = (function () {
   #cats .cat.warn .top span:first-child::before, #cats .cat.pace .top span:first-child::before { background:var(--warn); }
   #cats .cat.warn .top span:last-child, #cats .cat.pace .top span:last-child { color:var(--warn); }
   #cats .cat .wn { color:var(--over); font-weight:600; } #cats .cat.warn .wn, #cats .cat.pace .wn { color:var(--warn); }
+  #cats .cat .wn.lv-pace, #cats .cat .wn.lv-warn { color:var(--warn); } #cats .cat .wn.lv-over { color:var(--over); }
   /* Tiền vào tách khỏi chip chi */
   .chip.inlink { display:block; width:100%; height:auto; margin:-4px 0 12px; text-align:left; background:transparent; border:1px dashed var(--line); color:var(--pri); padding:9px 12px; font:600 13px var(--sans); box-shadow:none; }
   .chip.inlink.on { background:var(--btn); border:1px solid var(--btn); color:var(--btnink); }
@@ -595,7 +596,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 82</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 84</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -936,7 +937,7 @@ var AUTH = (function () {
     s.cats.forEach(function (c) { catWarn[c.key] = []; });
     w = w.filter(function (x) {
       var hit = s.cats.filter(function (c) { return x.text.indexOf(c.name + ':') === 0; })[0];
-      if (hit) { catWarn[hit.key].push(x.text.slice(hit.name.length + 1).trim()); return false; }
+      if (hit) { catWarn[hit.key].push({ t: x.text.slice(hit.name.length + 1).trim(), lv: x.level }); return false; }
       return true;
     });
     if (s.bigItem) w.unshift({ level: 'warn', text: 'Khoản mua sắm từ 2 triệu: lần sau thử chờ 7 ngày trước khi mua.' });
@@ -1001,11 +1002,12 @@ var AUTH = (function () {
       if (c.perDay != null && c.leftDays > 0) sub += ' · nên chi ≤ ' + short(c.perDay) + '/' + c.dayLabel + ' (' + c.leftDays + ' ngày còn lại)';
       if (c.note) sub += ' · ' + c.note;
       if (c.baseLimit != null && c.limit !== c.baseLimit) sub += ' · định mức điều chỉnh ' + (c.limit > c.baseLimit ? '+' : '−') + short(Math.abs(c.limit - c.baseLimit));
-      var ws = (catWarn[c.key] || []).map(function (t) { return '<div class="wn">' + t + '</div>'; }).join('');
+      var ws = (catWarn[c.key] || []).map(function (x) { return '<div class="wn lv-' + x.lv + '">' + x.t + '</div>'; }).join('');
       var right = c.left < 0 ? (c.key === 'du_phong' ? 'thiếu ' : 'vượt ') + short(-c.left) : 'còn ' + short(c.left);
       if (c.todayOff) right = '';
-      if (c.weekLeft != null) right = c.weekLeft >= 0 ? 'còn ' + short(c.weekLeft) + ' tuần này' : '<b style="color:var(--over)">lố ' + short(-c.weekLeft) + ' tuần này</b>';
-      else if (c.todayCap != null && c.weekLeft == null) { var tl = c.todayCap - (c.todaySpent || 0); right = tl >= 0 ? 'còn ' + short(tl) + ' hôm nay' : '<b style="color:var(--over)">vượt ' + short(-tl) + ' hôm nay</b>'; }
+      var pl = c.pairDays === 1 ? ' hôm nay' : ' T7+CN';
+      if (c.pairLeft != null) right = c.pairLeft >= 0 ? 'còn ' + short(c.pairLeft) + pl : '<b style="color:var(--over)">lố ' + short(-c.pairLeft) + pl + '</b>';
+      else if (c.todayCap != null) { var tl = c.todayCap - (c.todaySpent || 0); right = tl >= 0 ? 'còn ' + short(tl) + ' hôm nay' : '<b style="color:var(--over)">vượt ' + short(-tl) + ' hôm nay</b>'; }
       return '<div class="cat ' + (c.level || 'ok') + (openCats[c.key] ? ' open' : '') + '" data-k="' + c.key + '"><div class="top"><span><em class="cn">' + c.name + (c.dayRate ? ' <small class="pd">(' + short(c.dayRate) + ' / ngày)</small>' : '') + '</em></span><span>' + right + '</span></div>' +
              (c.dots ? '<div class="dots">' + c.dots.map(function (d) { return '<i class="d-' + d + '"></i>'; }).join('') + '</div>'
                      : '<div class="bar"><i class="' + c.level + '" style="width:' + pct + '%"></i></div>') +
@@ -1024,7 +1026,7 @@ var AUTH = (function () {
     c.spent += amount; c.left -= amount; c.pct = c.limit ? c.spent / c.limit : 0;
     var td = new Date(), tds = td.getFullYear() + '-' + ('0' + (td.getMonth() + 1)).slice(-2) + '-' + ('0' + td.getDate()).slice(-2);
     if (!date || date === tds) c.todaySpent = (c.todaySpent || 0) + amount;
-    if (k === 'an') S.cats.forEach(function (x) { if (x.key === 'an_ct' && x.weekLeft != null) x.weekLeft -= amount; });
+    if (key === 'an_ct' && c.pairLeft != null && (!date || date === tds)) c.pairLeft -= amount;
     if (c.left < 0 && c.level === 'ok') c.level = 'over';
     if (key !== 'suc_khoe') { s2.totalSpent += amount; if (s2.budgetUsed != null) s2.budgetUsed += amount; }
     return { state: s2, name: c.name };
