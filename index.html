@@ -244,6 +244,13 @@ var AUTH = (function () {
   #tot small { font-size:.62em; color:var(--mute); font-weight:500; }
   #totsub .tm { display:flex; justify-content:space-between; align-items:baseline; margin-top:6px; font:500 13px var(--sans); color:var(--mute); }
   #totsub .tm b { color:var(--ink); font-size:15px; font-weight:700; }
+  #tot.neg { color:var(--over); }
+  #totsub .td { display:flex; justify-content:space-between; align-items:baseline; margin-top:8px; font:500 13.5px var(--sans); color:var(--mute); }
+  #totsub .td b { font:700 17px var(--sans); color:var(--ink); }
+  #totsub .stop + .tsm { margin-top:8px; }
+  #totsub .tsm { display:flex; justify-content:space-between; gap:8px; margin-top:3px; font:500 12px var(--sans); color:var(--mute); }
+  #totsub .tsm .br { color:var(--over); font-weight:600; margin-left:auto; }
+  #totsub .stop { margin-top:10px; padding:10px 12px; border-radius:10px; background:color-mix(in srgb, var(--over) 12%, transparent); color:var(--over); font:600 13px/1.45 var(--sans); }
   #totsub .borrow { display:flex; justify-content:space-between; align-items:center; font:500 13px var(--sans); color:var(--mute); margin-top:6px; }
   #totsub .borrow b { color:var(--over); font-weight:700; }
   .totext { margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); font-size:12.5px; color:var(--mute); }
@@ -673,7 +680,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 100</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 101</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -1043,9 +1050,18 @@ var AUTH = (function () {
       if (SY) { SY = null; if (document.querySelector('section.tab.on[data-tab="funds"]')) setTimeout(loadSY, 0); }
     }
     var used = s.budgetUsed != null ? s.budgetUsed : s.totalSpent, tp = s.totalLimit ? used / s.totalLimit : 0;
-    // Box Tổng chi: còn bao nhiêu để dùng · đang mượn bao nhiêu từ tháng sau
-    $('tot').innerHTML = 'Còn ' + fmt(s.totalLimit - used) + '<small>đ</small>';
-    $('totsub').innerHTML = (s.extNext > 0 ? '<div class="borrow"><span>Đang mượn từ tháng sau</span><b>' + fmt(s.extNext) + 'đ</b></div>' : '');
+    // Box Tổng chi: tiền THẬT còn lại = ngân sách còn lại − tiền đang vay tháng sau; chia đều cho số ngày còn lại
+    var R = s.extNext || 0, real = s.totalLimit - used - R;
+    var tm = /(\d+)\/(\d+)/.exec(s.month || ''), td = String(s.todayISO || '').split('-'), dleft = 0;
+    if (tm && td.length === 3 && +tm[1] === +td[1] && +tm[2] === +td[0]) dleft = new Date(+td[0], +td[1], 0).getDate() - (+td[2]) + 1;
+    var small = '<div class="tsm">' + (dleft ? '<span>' + dleft + ' ngày còn lại</span>' : '') + (R > 0 ? '<span class="br">đang vay tháng sau ' + (R >= 1e6 ? String(Math.round(R / 1e4) / 100).replace('.', ',') + 'tr' : short(R)) + '</span>' : '') + '</div>';
+    if (real > 0) {
+      $('tot').className = ''; $('tot').innerHTML = 'Còn ' + fmt(real) + '<small>đ</small>';
+      $('totsub').innerHTML = (dleft ? '<div class="td"><span>Mỗi ngày còn tiêu được</span><b>' + fmt(Math.floor(real / dleft / 1000) * 1000) + 'đ</b></div>' : '') + small;
+    } else {
+      $('tot').className = 'neg'; $('tot').textContent = 'Hết tiền tháng này';
+      $('totsub').innerHTML = '<div class="stop">Mọi khoản chi từ giờ tới hết tháng là vay của tháng sau.' + (real < 0 ? '<br>Đã vượt ' + fmt(-real) + 'đ so với số tiền thật còn lại.' : '') + '</div>' + small;
+    }
     var fd = s.food, parts = [], lv = 0, LV = ['ok', 'warn', 'over'];
     var w = s.foodWeek;   // tuần vừa chốt sổ: dư → vào Dự phòng, lố → lấy từ Dự phòng
     if (w) {
