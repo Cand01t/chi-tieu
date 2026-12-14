@@ -242,6 +242,10 @@ var AUTH = (function () {
   .w:last-child { margin-bottom:0; }
   .w.over { color:var(--over); font-weight:600; border-left-color:var(--over); }
   #tot small { font-size:.62em; color:var(--mute); font-weight:500; }
+  #totsub .tm { display:flex; justify-content:space-between; align-items:baseline; margin-top:6px; font:500 13px var(--sans); color:var(--mute); }
+  #totsub .tm b { color:var(--ink); font-size:15px; font-weight:700; }
+  #totsub .borrow { display:flex; justify-content:space-between; align-items:center; font:500 13px var(--sans); color:var(--mute); margin-top:6px; }
+  #totsub .borrow b { color:var(--over); font-weight:700; }
   .totext { margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); font-size:12.5px; color:var(--mute); }
   .totext b { color:var(--ink); font-weight:600; }
   .card.adj { border-left:4px solid var(--over); }
@@ -573,6 +577,11 @@ var AUTH = (function () {
       <div class="bar"><i id="hbar" style="width:0%"></i></div>
       <div class="fbody">
       <div class="sub" id="hsub"></div>
+      <div class="row napr" style="margin-top:8px;align-items:center">
+        <input class="note" id="nap_yte" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Số tiền (vd 250k)">
+        <button class="dbtn" data-nap="yte">+ Nạp thêm</button>
+      </div>
+      <div class="sub napav"></div>
       <div class="sub">Sửa/xóa: khoản chi Y tế ở tab Tháng (↶ khoản vừa nhập) hoặc sheet tháng + sheet “Nhật ký”.</div>
       </div>
     </div>
@@ -590,6 +599,12 @@ var AUTH = (function () {
       <div class="row" style="margin-top:8px;gap:8px">
         <button class="dbtn" id="tOut" style="flex:1">− Ghi chi du lịch</button>
       </div>
+      <div class="row napr" style="margin-top:8px;align-items:center">
+        <input class="note" id="nap_dl" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Số tiền nạp (vd 2m)">
+        <button class="dbtn" data-nap="dl">+ Nạp thêm</button>
+      </div>
+      <div class="sub napav"></div>
+
       <div class="sub">Sửa/xóa: sheet “Quỹ du lịch” trong Google Sheets.</div>
       </div>
     </div>
@@ -603,6 +618,12 @@ var AUTH = (function () {
         <button class="dbtn" id="fdong">Đóng học phí</button>
       </div>
       <div class="sub" id="fprev"></div>
+      <div class="row napr" style="margin-top:8px;align-items:center">
+        <input class="note" id="nap_hsu" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Số tiền nạp (vd 1m)">
+        <button class="dbtn" data-nap="hsu">+ Nạp thêm</button>
+      </div>
+      <div class="sub napav"></div>
+
       <div class="sub">Sửa/xóa: sheet “Quỹ học phí” trong Google Sheets.</div>
       </div>
     </div>
@@ -652,7 +673,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 95</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 100</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -698,9 +719,8 @@ var AUTH = (function () {
     if (p.length !== 3) { $('rcDay').textContent = ''; $('rcTime').textContent = ''; return; }
     var d = new Date(+p[0], +p[1] - 1, +p[2]), wd = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][d.getDay()];
     $('rcDay').textContent = wd + (v === isoOffset(0) ? '' : ' · ghi lùi ngày');
-    $('rcTime').textContent = p[2] + '/' + p[1] + '/' + p[0] + (v === isoOffset(0) ? ' · ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) : '');
+    $('rcTime').textContent = p[2] + '/' + p[1] + '/' + p[0];
   }
-  setInterval(function () { if ($('rcTime')) rcMeta(); }, 30000);
   $('date').addEventListener('input', showDate); $('date').addEventListener('change', showDate);
   $('date').addEventListener('click', function () { try { this.showPicker(); } catch (e) {} });
   function clampD(v) { return v < '2026-12-01' ? '2026-12-01' : v; }
@@ -978,6 +998,7 @@ var AUTH = (function () {
     if (!prefetched && !s._opt) { prefetched = true; setTimeout(function () { loadSH(); loadAH(); loadSY(); }, 1200); }
     try { fillDeposit(s); } catch (e) {}
     try { fillHealth(s); } catch (e) {}
+    try { napHint(s); } catch (e) {}
     try { fillTravel(s); } catch (e) {}
     try { fillRecon(s); } catch (e) {}
     try { fillCheck(s); } catch (e) {}
@@ -1022,8 +1043,9 @@ var AUTH = (function () {
       if (SY) { SY = null; if (document.querySelector('section.tab.on[data-tab="funds"]')) setTimeout(loadSY, 0); }
     }
     var used = s.budgetUsed != null ? s.budgetUsed : s.totalSpent, tp = s.totalLimit ? used / s.totalLimit : 0;
-    $('tot').innerHTML = 'Còn ' + fmt(s.totalLimit - used) + ' <small>/ ' + fmt(s.totalLimit) + 'đ</small>';
-    $('totsub').textContent = 'Đã chi ' + (used >= 1e6 ? String(Math.round(used / 1e4) / 100).replace('.', ',') + 'tr' : short(used)) + ' · ' + Math.round(tp * 100) + '%';
+    // Box Tổng chi: còn bao nhiêu để dùng · đang mượn bao nhiêu từ tháng sau
+    $('tot').innerHTML = 'Còn ' + fmt(s.totalLimit - used) + '<small>đ</small>';
+    $('totsub').innerHTML = (s.extNext > 0 ? '<div class="borrow"><span>Đang mượn từ tháng sau</span><b>' + fmt(s.extNext) + 'đ</b></div>' : '');
     var fd = s.food, parts = [], lv = 0, LV = ['ok', 'warn', 'over'];
     var w = s.foodWeek;   // tuần vừa chốt sổ: dư → vào Dự phòng, lố → lấy từ Dự phòng
     if (w) {
@@ -1211,6 +1233,7 @@ var AUTH = (function () {
       if (f === 'in') return r.income; if (f === 'out') return !r.income && !r.move; if (f === 'move') return r.move;
       if (f === 'g:quy') return r.move && /^Quỹ /.test(r.name);
       if (f === 'g:tk') return r.name === 'Mở sổ tiết kiệm' || r.name === 'Mua chứng chỉ quỹ';
+      if (f === 'c:Chi cố định') return !!r.fixed && !/^Học phí HSU/.test(r.name);   // khoản cố định (Gửi mẹ, YouTube…) có tên riêng, nhận diện bằng cờ fixed
       if (f.indexOf('c:') === 0) { var n = f.substr(2); return n === 'Lương' ? /^Lương/.test(r.name) : r.name === n; }
       return true;
     });
@@ -1358,6 +1381,25 @@ var AUTH = (function () {
     btn._arm = false; btn.textContent = btn._t; busy = true;
     google.script.run.withSuccessHandler(function (s) { busy = false; $('tAmt').value = ''; $('tNote').value = ''; toast(s.fundMsg); render(s); })
       .withFailureHandler(fail).travelAction(type, amt, $('tNote').value);
+  }
+  // Nạp thêm vào quỹ ngoài kế hoạch (tiền lấy từ Dự phòng tháng này) – chạm 2 lần để xác nhận
+  document.querySelectorAll('[data-nap]').forEach(function (btn) {
+    btn.onclick = function () {
+      var f = btn.getAttribute('data-nap'), inp = $('nap_' + f), amt = parseAmount(inp.value);
+      if (!amt) return toast('Nhập số tiền.', 'err');
+      var av = LASTSRV ? LASTSRV.napAvail || 0 : 0;   // chỉ nạp bằng tiền thực có (Dự phòng còn lại), không mượn tháng sau
+      if (amt > av) return toast(av > 0 ? 'Không đủ tiền: Dự phòng chỉ còn ' + fmt(av) + 'đ để nạp.' : 'Không nạp được: Dự phòng tháng này đã hết' + (LASTSRV && LASTSRV.extNext > 0 ? ', đang mượn ' + fmt(LASTSRV.extNext) + 'đ từ tháng sau' : '') + '.', 'err');
+      if (busy) return;
+      if (!btn._arm) { btn._arm = true; btn._t = btn.textContent; btn.textContent = 'Chạm lần nữa: ' + fmt(amt) + 'đ'; setTimeout(function () { btn._arm = false; btn.textContent = btn._t; }, 4000); return; }
+      btn._arm = false; btn.textContent = btn._t; busy = true;
+      toast('<b>' + fmt(amt) + 'đ</b> → quỹ', 'wait', null, true); $('toast').insertAdjacentHTML('beforeend', '<span class="tw">Đang nạp…</span>');
+      google.script.run.withSuccessHandler(function (s) { busy = false; inp.value = ''; render(s); toast(s.fundMsg); })
+        .withFailureHandler(function (e) { busy = false; fail(e); }).napQuy(f, amt, '');
+    };
+  });
+  function napHint(s) {
+    var av = s.napAvail || 0;
+    document.querySelectorAll('.napav').forEach(function (d) { d.innerHTML = av > 0 ? 'Nạp tối đa ' + fmt(av) + 'đ (tiền Dự phòng còn lại tháng này).' : '<span style="color:var(--over)">Chưa nạp được: Dự phòng tháng này đã hết' + (s.extNext > 0 ? ', đang mượn ' + short(s.extNext) + ' từ tháng sau' : '') + '.</span>'; });
   }
   $('tOut').onclick = function () { var v = parseAmount($('tAmt').value); if (!v) return toast('Nhập số tiền.', 'err'); travelGo('chi', v, this); };
 
