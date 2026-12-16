@@ -690,7 +690,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 108</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 109</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -1063,14 +1063,19 @@ var AUTH = (function () {
     // Box Tổng chi: tiền THẬT còn lại = ngân sách còn lại − tiền đang vay tháng sau; chia đều cho số ngày còn lại
     var R = s.extNext || 0, real = s.totalLimit - used - R;
     var tm = /(\d+)\/(\d+)/.exec(s.month || ''), td = String(s.todayISO || '').split('-'), dleft = 0;
-    if (tm && td.length === 3 && +tm[1] === +td[1] && +tm[2] === +td[0]) dleft = new Date(+td[0], +td[1], 0).getDate() - (+td[2]) + 1;
-    var small = '<div class="tsm">' + (dleft ? '<span>' + dleft + ' ngày còn lại</span>' : '') + (R > 0 ? '<span class="br">đang vay tháng sau ' + (R >= 1e6 ? String(Math.round(R / 1e4) / 100).replace('.', ',') + 'tr' : short(R)) + '</span>' : '') + '</div>';
+    var pdl = '';
+    if (tm && td.length === 3) {   // ver 109: đếm tới ngày nhận lương (ngày làm việc cuối của tháng ngân sách)
+      var pdD = new Date(+tm[2], +tm[1], 0); while (pdD.getDay() === 0 || pdD.getDay() === 6) pdD.setDate(pdD.getDate() - 1);
+      var tdD = new Date(+td[0], +td[1] - 1, +td[2]);
+      dleft = Math.max(0, Math.round((pdD - tdD) / 864e5) + 1); pdl = ('0' + pdD.getDate()).slice(-2) + '/' + ('0' + (pdD.getMonth() + 1)).slice(-2);
+    }
+    var small = '<div class="tsm">' + (dleft ? '<span>' + dleft + ' ngày tới lương ' + pdl + '</span>' : '') + (R > 0 ? '<span class="br">đang vay tháng sau ' + (R >= 1e6 ? String(Math.round(R / 1e4) / 100).replace('.', ',') + 'tr' : short(R)) + '</span>' : '') + '</div>';
     if (real > 0) {
       $('tot').className = ''; $('tot').innerHTML = 'Còn ' + fmt(real) + '<small>đ</small>';
       $('totsub').innerHTML = (dleft ? '<div class="td"><span>Mỗi ngày còn tiêu được</span><b>' + fmt(Math.floor(real / dleft / 1000) * 1000) + 'đ</b></div>' : '') + small;
     } else {
       $('tot').className = 'neg'; $('tot').textContent = 'Hết tiền tháng này';
-      $('totsub').innerHTML = '<div class="stop">Mọi khoản chi từ giờ tới hết tháng là vay của tháng sau.' + (real < 0 ? '<br>Đã vượt ' + fmt(-real) + 'đ so với số tiền thật còn lại.' : '') + '</div>' + small;
+      $('totsub').innerHTML = (s.saveGuard != null ? '<div class="stop">' + (s.saveGuard > 0 ? 'Còn ' + fmt(s.saveGuard) + 'đ trước khi cấn vào tiền tiết kiệm tháng sau.' : 'Đã cấn vào tiền tiết kiệm tháng sau ' + fmt(-s.saveGuard) + 'đ.') + '</div>' : '') + small;
     }
     var fd = s.food, parts = [], lv = 0, LV = ['ok', 'warn', 'over'];
     var w = s.foodWeek;   // tuần vừa chốt sổ: dư → vào Dự phòng, lố → lấy từ Dự phòng
@@ -1080,7 +1085,7 @@ var AUTH = (function () {
       parts.push(wl); if (w.net < 0) lv = 1;
     }
     var fh = parts.length ? '<div class="tf ' + LV[lv] + '">' + parts.join(' · ').replace(/^./, function (c) { return c.toUpperCase(); }) + '</div>' : '';
-    $('totfood').innerHTML = fh; $('totfood').style.display = fh ? '' : 'none';
+    $('totfood').innerHTML = ''; $('totfood').style.display = 'none';   // ver 109: bỏ dòng chốt tuần
     var ex = [], nxm = s.adjust && s.adjust.next ? s.adjust.next.label.replace('Tháng ', 'tháng ') : 'tháng sau';
     if (s.extSaving) ex.push(fmt(s.extSaving) + 'đ lấy từ tiền tiết kiệm tháng này');
     if (s.extFunds) ex.push(fmt(s.extFunds) + 'đ lấy từ quỹ du lịch/y tế');
