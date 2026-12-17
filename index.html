@@ -137,7 +137,7 @@ var AUTH = (function () {
                           repeating-radial-gradient(circle at 115% -20%, transparent 0 22px, rgba(255,255,255,.045) 22px 23px),
                           linear-gradient(150deg, var(--hero1), var(--hero2)); }
   #assetCard .tot { flex-direction:column; gap:6px; font-weight:500; margin:0; }
-  #assetCard .tot span:first-child { font-size:12px; letter-spacing:.08em; text-transform:uppercase; opacity:.75; }
+  #assetCard .tot span:first-child { font-size:12px; letter-spacing:.01em; opacity:.75; }
   #assetCard #asav { font:600 34px/1.05 var(--serif); letter-spacing:-.01em; color:#ffffff; }
   #assetCard .sub { color:#bfe9e3; font-size:12.5px; margin-top:8px; }
   #assetCard .again { display:inline-block; margin-top:10px; padding:4px 10px; border-radius:999px; background:rgba(34,201,189,.22); color:#7ff0e4; font:600 13px var(--sans); }
@@ -151,7 +151,7 @@ var AUTH = (function () {
                   conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 51% repeat-x;
             mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 12px 51% repeat-x,
                   conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 51% repeat-x; }
-  .card.rc .rchead { text-align:center; font:700 12px var(--sans); letter-spacing:.22em; text-transform:uppercase; color:var(--ink); margin-top:4px; }
+  .card.rc .rchead { text-align:center; font:700 12px var(--sans); letter-spacing:.01em; color:var(--ink); margin-top:4px; }
   .card.rc .rcmeta { display:flex; justify-content:space-between; font:500 11.5px var(--sans); color:var(--mute); letter-spacing:.03em; padding:6px 0 8px; border-bottom:1.5px dashed var(--line); margin-bottom:4px; }
   .card.rc .amt { text-align:right; border-bottom:none; padding:2px 0 2px; }
   .card.rc .amt::placeholder { text-align:right; }
@@ -173,11 +173,11 @@ var AUTH = (function () {
   .card.rc { position:relative; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(90deg, rgba(0,0,0,.035), transparent 7%, transparent 93%, rgba(0,0,0,.035));
     background-size:160px 160px, auto; background-blend-mode:soft-light, normal; }
   .card.rc .rchead, .card.rc .rcmeta, .card.rc .rcfoot, .card.rc .hint { font-family:'Roboto Mono', ui-monospace, monospace; }
-  .card.rc .rchead { letter-spacing:.3em; font-size:12.5px; }
+  .card.rc .rchead { letter-spacing:.04em; font-size:13.5px; }
   .card.rc .rcmeta { font-size:11px; letter-spacing:0; }
-  .card.rc .rcfoot { font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; }
+  .card.rc .rcfoot { font-size:10.5px; letter-spacing:.01em; }
   .card.rc .rcfoot::before { content:'* * *'; display:block; letter-spacing:.6em; margin-bottom:4px; opacity:.6; }
-  /* Con dấu "ĐÃ GHI ✓": hiện vài giây sau khi lưu thành công */
+  /* Con dấu "Đã ghi ✓": hiện vài giây sau khi lưu thành công */
   .card.rc .stamp { position:absolute; left:24px; top:86px; transform:rotate(-12deg) scale(1.6); border:2px solid var(--btn); color:var(--btn); border-radius:8px; padding:3px 8px;
     font:700 12px 'Roboto Mono', ui-monospace, monospace; letter-spacing:.14em; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s cubic-bezier(.2,.8,.3,1.4); }
   .card.rc.stamped .stamp { opacity:.6; transform:rotate(-12deg) scale(1); }
@@ -225,8 +225,8 @@ var AUTH = (function () {
   /* Ô nhập */
   .row { display:flex; gap:10px; }
   .fld { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
-  .fld > span { font:600 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; color:var(--mute); }
-  .dlbl { font:600 11px var(--sans); letter-spacing:.08em; text-transform:uppercase; color:var(--mute); margin:14px 2px 8px; }
+  .fld > span { font:600 11px var(--sans); letter-spacing:.01em; color:var(--mute); }
+  .dlbl { font:600 11px var(--sans); letter-spacing:.01em; color:var(--mute); margin:14px 2px 8px; }
   .dwrap { position:relative; flex:1 1 0; min-width:96px; display:block; }
   .dwrap input[type=date] { position:absolute; inset:0; width:100%; height:100%; opacity:0; padding:0; border:0; }
   .dtxt { display:block; border:1px solid var(--line); border-radius:12px; padding:10px 4px; font:600 13.5px var(--sans); text-align:center; overflow:hidden; letter-spacing:-.01em; background:var(--field); color:var(--ink); white-space:nowrap; }
@@ -262,7 +262,7 @@ var AUTH = (function () {
   .adj.open .adj-h .chev { transform:rotate(90deg); }
   .adj-sum { font-size:12.5px; color:var(--mute); cursor:pointer; } .adj.open .adj-sum { display:none; }
   .adj-body { display:none; margin-top:4px; } .adj.open .adj-body { display:block; }
-  .adj-sec { font:700 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; color:var(--mute); margin:12px 0 4px; }
+  .adj-sec { font:700 11px var(--sans); letter-spacing:.01em; color:var(--mute); margin:12px 0 4px; }
   .adj-row { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:6px 0; border-bottom:1px solid var(--line); font-size:13.5px; }
   .adj-row .v { white-space:nowrap; font-size:13px; font-variant-numeric:tabular-nums; } .adj-row .v s { color:var(--mute); } .adj-row .v b { color:var(--over); } .adj-row .v b.up { color:var(--ok); } .adj-row .v small.sp { display:block; text-align:right; font-size:11.5px; color:var(--mute); }
   .adj-note { font-size:12px; color:var(--mute); margin-top:8px; }
@@ -276,7 +276,7 @@ var AUTH = (function () {
   .ck .nm { flex:1; font-weight:600; font-size:14.5px; } .ck .nm small { display:block; font-weight:500; font-size:12px; color:var(--mute); }
   .ck .am { font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .ck.on .nm, .ck.on .am { color:var(--mute); text-decoration:line-through; }
-  .ck-m { font:700 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; color:var(--mute); margin:10px 0 2px; }
+  .ck-m { font:700 11px var(--sans); letter-spacing:.01em; color:var(--mute); margin:10px 0 2px; }
   .totfood { margin:3px 0 4px; } .tf { font:500 12px/1.45 var(--sans); padding:0; border-left:none; }
   .tf, .tf.over, .tf.warn, .tf.ok { color:var(--mute); }
   .rl { position:relative; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
@@ -373,7 +373,7 @@ var AUTH = (function () {
   @media (prefers-color-scheme: dark) { .toast { background:#e3f1ee !important; color:#0f2d2a !important; } .toast .ta { color:#0b7f77; } .toast .ti { background:#0b7f77; color:#fff; } }
   /* Tài sản ẩn số */
   #assetCard { cursor:pointer; user-select:none; }
-  #assetCard .eye { position:absolute; right:16px; top:18px; font:600 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; color:#bfe9e3; opacity:.8; }
+  #assetCard .eye { position:absolute; right:16px; top:18px; font:600 11px var(--sans); letter-spacing:.01em; color:#bfe9e3; opacity:.8; }
   /* Hạng mục gọn */
   #cats .cat { margin:0; padding:15px 0 14px; border-top:1px solid var(--line); cursor:pointer; }
   #cats .cat:first-child { border-top:none; }
@@ -438,7 +438,7 @@ var AUTH = (function () {
   .lg.sub2 .nm, .lg.sub2 .am { font-weight:500; }
   .lg.ov .nm, .lg.ov .am { color:var(--over); font-weight:600; }
   .lg .nm em { display:block; font-style:normal; font-size:11.5px; font-weight:500; color:var(--over); }
-  .lg.grp .nm { text-transform:uppercase; letter-spacing:.06em; font-size:11.5px; color:var(--mute); }
+  .lg.grp .nm { letter-spacing:.01em; font-size:11.5px; color:var(--mute); }
   .lg.grp .am { color:var(--mute); font-size:13px; }
   /* ver 104: box Tổng chi không in đậm, trừ dòng Còn… */
   #totCard *:not(#tot):not(#tot *) { font-weight:400 !important; }
@@ -525,7 +525,7 @@ var AUTH = (function () {
     </div>
     <button class="save" id="save">Lưu</button>
     <div class="rcfoot">Cảm ơn bạn đã ghi chép hôm nay</div>
-    <div class="stamp" aria-hidden="true">ĐÃ GHI ✓</div>
+    <div class="stamp" aria-hidden="true">Đã ghi ✓</div>
   </div></div>
   <div class="card" id="assetCard">
     <div class="tot"><span>Tổng tài sản tích lũy</span><span id="asav">…</span></div>
@@ -690,7 +690,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 110</div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · ver 111</div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -1280,7 +1280,7 @@ var AUTH = (function () {
     if (smOpenKey !== smData.month + defOpen) { smOpenKey = smData.month + defOpen; smOpen = {}; smOpen[defOpen] = true; }
     $('recent').innerHTML = list.length ? '<div class="rl" id="recList">' + groups.map(function (g) {
       var dd = Number(g.d.split('/')[0]), mm = Number(g.d.split('/')[1]) || smM, yy = mm > smM ? smY - 1 : smY, wd = WD[new Date(yy, mm - 1, dd).getDay()];
-      return '<div class="dg' + (smOpen[g.d] ? ' open' : '') + '" data-d="' + g.d + '"><div class="dayh" role="button"><span style="text-transform:uppercase"><i class="chev"></i>' + (g.d === tdl ? 'Hôm nay · ' : '') + wd + ' ' + g.d + '<small> · ' + g.rows.length + ' khoản</small></span><span>' + (g.out ? '−' + short(g.out) : '') + (g.inc ? (g.out ? ' · ' : '') + '<em style="color:var(--ok)">+' + short(g.inc) + '</em>' : '') + '</span></div><div class="dgb">' + g.rows.map(function (r) {
+      return '<div class="dg' + (smOpen[g.d] ? ' open' : '') + '" data-d="' + g.d + '"><div class="dayh" role="button"><span><i class="chev"></i>' + (g.d === tdl ? 'Hôm nay · ' : '') + wd + ' ' + g.d + '<small> · ' + g.rows.length + ' khoản</small></span><span>' + (g.out ? '−' + short(g.out) : '') + (g.inc ? (g.out ? ' · ' : '') + '<em style="color:var(--ok)">+' + short(g.inc) + '</em>' : '') + '</span></div><div class="dgb">' + g.rows.map(function (r) {
       return '<div class="rec"><span>' + r.name + (r.note ? '<div class="n">' + r.note + '</div>' : '') + '</span>' +
         '<span style="white-space:nowrap;color:' + (r.income ? 'var(--ok)' : r.move ? 'var(--pri)' : r.amount > 700000 ? 'var(--over)' : 'var(--ink)') + '">' + (r.income ? '+' : r.move ? '→ ' : '−') + fmt(r.amount) + 'đ</span></div>';
       }).join('') + '</div></div>';
