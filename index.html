@@ -520,7 +520,7 @@ var AUTH = (function () {
       <label class="fld"><span>MoMo &amp; ví khác</span><input class="note" id="rcMomo" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd 5tr2"></label>
     </div>
     <div class="row" style="margin-top:8px;gap:8px">
-      <label class="fld"><span>Sao kê Shinhan</span><input class="note" id="rcShb" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd 5tr2"></label>
+      <label class="fld"><span>Dư nợ thẻ Shinhan</span><input class="note" id="rcShb" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd 12tr3 + 450k"></label>
       <label class="fld"><span>Nợ ShopeePay &amp; khác</span><input class="note" id="rcOther" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd 5tr2"></label>
     </div>
     <div class="sub" id="rcPrev" style="margin-top:8px"></div>
@@ -729,7 +729,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · v1.10.0<!-- build 120 --></div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · v1.11.0<!-- build 121 --></div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -743,6 +743,8 @@ var AUTH = (function () {
   // 45k=45.000 · 4k5=4.500 · 3m8=3.800.000 · 1tr2=1.200.000 · 2.5m · 45 (=45k) · 45000
   var HINT = 'Gõ tắt: 45k = 45.000 · 4k5 = 4.500 · 3m8 = 3.800.000 · 1tr2 = 1.200.000';
   function parseAmount(s) {
+    // v1.11.0: cho phép cộng nhiều số, vd "12tr3 + 450k + 89k"
+    if (String(s || '').indexOf('+') >= 0) return String(s).split('+').reduce(function (t, x) { return t + parseAmount(x); }, 0);
     s = String(s || '').toLowerCase().replace(/\s/g, '').replace(/tr|triệu|trieu/g, 'm').replace(/nghìn|nghin|ngàn|ngan/g, 'k').replace(/đ|d|vnd/g, '');
     if (!s) return 0;
     var m = s.match(/^(\d+)(?:[.,](\d+))?([km])(\d*)$/);
@@ -990,7 +992,7 @@ var AUTH = (function () {
     if (!r.show) return;
     $('rcStat').textContent = r.label.replace('Tháng ', 'T') + ' · từ ' + r.dayLabel;
     rc.next = r.next;
-    $('rcHint').textContent = 'Nhập số dư thật lúc này. Sao kê Shinhan và nợ ShopeePay/khác = tổng dư nợ hiện tại (gồm cả giao dịch chưa lên sao kê). Không tính tiền quỹ, sổ tiết kiệm.';
+    $('rcHint').textContent = 'Nhập số dư thật lúc này. Dư nợ thẻ Shinhan và nợ ShopeePay/khác = tổng đang nợ, gồm cả giao dịch chưa lên sao kê. Cộng nhiều số được, vd 12tr3 + 450k. Không tính tiền quỹ, sổ tiết kiệm.';
     var nx = r.next || {};
     var parts = [];
     if (nx.salary) parts.push('+ lương ' + fmt(nx.salary) + 'đ');
