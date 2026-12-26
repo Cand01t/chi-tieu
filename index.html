@@ -547,7 +547,7 @@ var AUTH = (function () {
     <div class="chips" id="chips">
       <button class="chip ic" data-c="an"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"/><path d="M9 19.5h6"/><path d="M14 4l-3 7M18 5l-5 6"/></svg><span>Ăn uống</span></button>
       <button class="chip ic" data-c="di_chuyen"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20"/><path d="M3.5 20h12"/><path d="M7.5 8.5h4"/><path d="M14 11h1.5a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 0 3 0V9l-2.5-2.5"/></svg><span>Di chuyển</span></button>
-      <button class="chip ic" data-c="giai_tri"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8.5a1.5 1.5 0 0 0 0-3V5h16v.5a1.5 1.5 0 0 0 0 3v7a1.5 1.5 0 0 0 0 3v.5H4v-.5a1.5 1.5 0 0 0 0-3z" transform="translate(0 0.5)"/><path d="M9.5 6v13" stroke-dasharray="2 2"/></svg><span>Giải trí</span></button>
+      <button class="chip ic" data-c="giai_tri"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8.5a1.5 1.5 0 0 0 0-3V5h16v.5a1.5 1.5 0 0 0 0 3v7a1.5 1.5 0 0 0 0 3v.5H4v-.5a1.5 1.5 0 0 0 0-3z" transform="translate(0 0.5)"/><path d="M9.5 6v13" stroke-dasharray="2 2"/></svg><span>Xã giao và Giải trí</span></button>
       <button class="chip ic" data-c="mua_sam"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><span>Mua sắm &amp; quà</span></button>
       <button class="chip ic" data-c="ca_nhan"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 8a8 8 0 0 0-14-1.5M5 4v3h3"/><path d="M5 16a8 8 0 0 0 14 1.5M19 20v-3h-3"/><path d="M12 8.5v3.5l2 1.5"/></svg><span>Hằng tháng</span></button>
       <button class="chip ic" data-c="suc_khoe"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M12 10.5v6M9 13.5h6"/></svg><span>Y tế</span></button>
@@ -734,7 +734,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · v1.14.0<!-- build 125 --></div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · v1.15.0<!-- build 126 --></div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -880,8 +880,8 @@ var AUTH = (function () {
   /* Màu cố định cho từng hạng mục – dùng chung cho "Tiền đi đâu" và "Chi tiêu 6 tháng" */
   function catCol(n) {
     var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
-    var M = dark ? { 'Ăn uống': '#f0a061', 'Mua sắm & quà': '#e3a0c0', 'Giải trí': '#ecc85e', 'Hằng tháng, di chuyển': '#c9a07a', 'Đột xuất': '#a9bcc7', 'Y tế': '#7fd6b0', 'Du lịch': '#d9d27a', 'Cố định': '#b3a3e0', 'Học phí HSU': '#6fb2ef' }
-                 : { 'Ăn uống': '#e8833a', 'Mua sắm & quà': '#c46a95', 'Giải trí': '#d9a520', 'Hằng tháng, di chuyển': '#9c6b3c', 'Đột xuất': '#5f7d8c', 'Y tế': '#13a196', 'Du lịch': '#b5a228', 'Cố định': '#9b87c9', 'Học phí HSU': '#3b8fd4' };
+    var M = dark ? { 'Ăn uống': '#f0a061', 'Mua sắm & quà': '#e3a0c0', 'Xã giao và Giải trí': '#ecc85e', 'Hằng tháng, di chuyển': '#c9a07a', 'Đột xuất': '#a9bcc7', 'Y tế': '#7fd6b0', 'Du lịch': '#d9d27a', 'Cố định': '#b3a3e0', 'Học phí HSU': '#6fb2ef' }
+                 : { 'Ăn uống': '#e8833a', 'Mua sắm & quà': '#c46a95', 'Xã giao và Giải trí': '#d9a520', 'Hằng tháng, di chuyển': '#9c6b3c', 'Đột xuất': '#5f7d8c', 'Y tế': '#13a196', 'Du lịch': '#b5a228', 'Cố định': '#9b87c9', 'Học phí HSU': '#3b8fd4' };
     return M[n] || (dark ? '#8ea7a3' : '#5b726e');
   }
   function drawSH(d) {
