@@ -272,7 +272,9 @@ var AUTH = (function () {
   #shDetail .lg { font-size:13px; }
   .ck { display:flex; align-items:center; gap:12px; padding:14px 0; border-top:1px solid var(--line); cursor:pointer; }
   .ck:first-child, .ck-m + .ck { border-top:none; }
-  .ck input { width:20px; height:20px; accent-color:var(--btn); flex:none; margin:0; }
+  .ck-act { cursor:default; } .ck-row { display:flex; gap:8px; margin-top:8px; } .ck-row .ck-in { flex:1; min-width:0; padding:8px 10px; }
+  .ck-go { flex:none; border:none; border-radius:12px; padding:8px 16px; background:var(--btn); color:#fff; font:600 14px var(--sans); cursor:pointer; }
+  .ck input[type=checkbox] { width:20px; height:20px; accent-color:var(--btn); flex:none; margin:0; }
   .ck .nm { flex:1; font-weight:600; font-size:14.5px; } .ck .nm small { display:block; font-weight:500; font-size:12px; color:var(--mute); }
   .ck .am { font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .ck.on .nm, .ck.on .am { color:var(--mute); text-decoration:line-through; }
@@ -717,6 +719,10 @@ var AUTH = (function () {
   <div class="card" id="goldCard" style="display:none">
     <div class="tot"><span>Vàng</span><span id="gdState" class="muted"></span></div>
     <div class="sub" id="gdSub"></div>
+    <div class="row" id="gdBuyRow" style="margin-top:8px;gap:8px;display:none">
+      <input class="note" id="gdPrice" inputmode="text" placeholder="Giá mua thật (tổng), vd 27tr2">
+      <button id="gdBtn" class="ck-go">Đã mua</button>
+    </div>
   </div>
 
   <div class="card">
@@ -745,7 +751,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · v1.20.0<!-- build 130 --></div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · v1.21.0<!-- build 131 --></div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -1058,10 +1064,33 @@ var AUTH = (function () {
            : s.recon && s.recon.waitTick ? '<div class="ck-wait">Tick đủ các khoản để mở đối soát ' + rcl + '.</div>' : '';
     $('ckList').innerHTML = wt + L.map(function (g) {
       return (L.length > 1 ? '<div class="ck-m">' + g.label + '</div>' : '') + g.items.map(function (x) {
+        if (x.act && !x.done) {
+          var ctl = x.act === 'goldsave' ? '<input class="note ck-in" data-act="goldsave" inputmode="text" value="' + fmt(x.amount) + '"><button class="ck-go" data-act="goldsave">Ghi</button>'
+                  : x.act === 'goldbuy' ? '<input class="note ck-in" data-act="goldbuy" data-r="' + (x.rings || 1) + '" inputmode="text" placeholder="Giá mua thật"><button class="ck-go" data-act="goldbuy">Đã mua</button>'
+                  : '<button class="ck-go" data-act="' + x.act + '" data-amt="' + x.amount + '">Ghi</button>';
+          return '<div class="ck ck-act"><span class="nm">' + x.name + ' · ' + fmt(x.amount) + 'đ<small>' + x.note + '</small><span class="ck-row">' + ctl + '</span></span></div>';
+        }
         return '<label class="ck' + (x.done ? ' on' : '') + '"><input type="checkbox" data-m="' + g.month + '" data-id="' + x.id + '"' + (x.done ? ' checked' : '') + '><span class="nm">' + x.name + '<small>' + x.note + '</small></span><span class="am"' + (x.kind === 'income' ? ' style="color:var(--ok)">+' : '>') + fmt(x.amount) + 'đ</span></label>';
       }).join('');
     }).join('');
-    $('ckList').querySelectorAll('input').forEach(function (cb) {
+    $('ckList').querySelectorAll('button.ck-go').forEach(function (b) {
+      b.onclick = function (e) {
+        e.preventDefault(); if (busy) return;
+        var act = b.dataset.act, inp = b.parentNode.querySelector('input');
+        if (act === 'fund' || act === 'dep') {
+          document.querySelector('.tabbar button[data-t=funds]').click();
+          var id = act === 'fund' ? 'cqAmt' : 'dAmt'; if (!$(id).value) $(id).value = fmt(Number(b.dataset.amt));
+          setTimeout(function () { $(id).scrollIntoView({ behavior: 'smooth', block: 'center' }); $(id).focus(); }, 250);
+          return;
+        }
+        var v = parseAmount(inp.value); if (!v) return toast(act === 'goldbuy' ? 'Nhập giá mua thật, vd 27tr2.' : 'Nhập số tiền.', 'err');
+        busy = true; b.disabled = true;
+        var ok = function (st) { busy = false; toast(st.goldMsg || 'Đã ghi.', 'ok'); render(st); }, ko = function (er) { busy = false; b.disabled = false; fail(er); };
+        if (act === 'goldsave') google.script.run.withSuccessHandler(ok).withFailureHandler(ko).goldSave(v);
+        else google.script.run.withSuccessHandler(ok).withFailureHandler(ko).goldBuy(v, Number(inp.dataset.r || 1));
+      };
+    });
+    $('ckList').querySelectorAll('input[type=checkbox]').forEach(function (cb) {
       cb.onchange = function () {
         var on = cb.checked; cb.disabled = true; cb.parentNode.classList.toggle('on', on);
         google.script.run.withSuccessHandler(function (st) { render(st); toast(on ? 'Đã ghi nhận.' : 'Đã bỏ ghi nhận.', 'ok'); })
@@ -1517,11 +1546,23 @@ var AUTH = (function () {
   function fillGold(s) {
     var g = s.goldAdvice; $('goldCard').style.display = g ? '' : 'none'; if (!g) return;
     var pc = String(Math.round(g.pct * 1000) / 10).replace('.', ',') + '%', cp = Math.round(g.cap * 100) + '%';
-    $('gdState').textContent = g.buy ? 'Nên mua ' + (g.rings > 1 ? g.rings + ' ' : '1 ') + g.unitLabel : 'Chưa nên mua';
-    $('gdState').style.color = g.buy ? 'var(--ok)' : '';
+    var gp = s.goldPlan;
+    $('gdState').textContent = gp && gp.active ? (gp.canBuy ? 'Đủ tiền – nên mua' : 'Đang để dành') : g.buy ? 'Nên mua ' + (g.rings > 1 ? g.rings + ' ' : '1 ') + g.unitLabel : 'Chưa nên mua';
+    $('gdState').style.color = (gp && gp.canBuy) || (!gp || !gp.active) && g.buy ? 'var(--ok)' : '';
+    $('gdBuyRow').style.display = gp && gp.active && gp.canBuy ? '' : 'none';
+    $('gdBtn').dataset.r = gp ? gp.rings : 1;
     $('gdSub').textContent = 'Vàng đang chiếm ' + pc + ' tổng tài sản, còn trống ' + short(g.gap) + ' tới trần ' + cp + '.' +
-      (g.unit ? ' 1 ' + g.unitLabel + ' ≈ ' + short(g.unit) + ' (giá mua vào SJC + 2%)' + (g.buy ? '.' : ', khi phần trống đủ số này app sẽ báo nên mua.') : ' Chưa có giá vàng trong sheet Vàng.');
+      (g.unit ? ' 1 ' + g.unitLabel + ' ≈ ' + short(g.unit) + ' (giá mua vào SJC + 2%).' : ' Chưa có giá vàng trong sheet Vàng.') +
+      (gp && gp.active ? ' Kế hoạch để dành: đã có ' + short(gp.pot) + ' / cần ' + short(gp.need) + (gp.canBuy ? ', đủ rồi – mua xong nhập giá thật để app ghi vào sheet Vàng.' : gp.monthsLeft ? ', còn khoảng ' + gp.monthsLeft + ' tháng (mỗi tháng để dành phần tiết kiệm không mua quỹ, tick ở ô đầu tháng).' : '.')
+       : gp && gp.months ? ' App bắt đầu kế hoạch để dành khi phần trống cộng phần tăng thêm trong ' + gp.months + ' tháng để dành đủ 1 nhẫn.' : '');
   }
+  $('gdBtn').onclick = function () {
+    if (busy) return; var v = parseAmount($('gdPrice').value); if (!v) return toast('Nhập giá mua thật, vd 27tr2.', 'err');
+    var b = this; if (!b._arm) { b._arm = true; b.textContent = 'Chạm lần nữa'; setTimeout(function () { b._arm = false; b.textContent = 'Đã mua'; }, 5000); return; }
+    b._arm = false; b.textContent = 'Đã mua'; busy = true;
+    google.script.run.withSuccessHandler(function (st) { busy = false; $('gdPrice').value = ''; toast(st.goldMsg || 'Đã ghi.', 'ok'); render(st); })
+      .withFailureHandler(function (e) { busy = false; fail(e); }).goldBuy(v, Number(b.dataset.r || 1));
+  };
   function fillDeposit(s) {
     try { fillGold(s); } catch (e) {}
     var fs = s.fundSplit || { depLeft: s.savingLeft, fundLeft: 0, share: 0 }, pd = Math.round((1 - fs.share) * 100), pf = Math.round(fs.share * 100);
