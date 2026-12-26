@@ -513,19 +513,15 @@ var AUTH = (function () {
     <div class="rc-next" id="rcNext" style="display:none"></div>
     <div class="row" style="margin-top:8px;gap:8px">
       <label class="fld"><span>Techcombank</span><input class="note" id="rcTcb" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd 5tr2"></label>
-      <label class="fld"><span>TPBank</span><input class="note" id="rcTpb" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd 5tr2"></label>
+      <label class="fld"><span>TPBank, MoMo &amp; ví</span><input class="note" id="rcTpb" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd 5tr2"></label>
     </div>
     <div class="row" style="margin-top:8px;gap:8px">
       <label class="fld"><span>Tiền mặt</span><input class="note" id="rcCash" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd 5tr2"></label>
-      <label class="fld"><span>MoMo &amp; ví khác</span><input class="note" id="rcMomo" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd 5tr2"></label>
-    </div>
-    <div class="row" style="margin-top:8px;gap:8px">
-      <label class="fld"><span>Dư nợ thẻ Shinhan</span><input class="note" id="rcShb" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd 12tr3 + 450k"></label>
-      <label class="fld"><span>Hoàn tiền Shinhan</span><input class="note" id="rcRefund" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="chưa ghi app"></label>
-    </div>
-    <div class="row" style="margin-top:8px;gap:8px">
       <label class="fld"><span>Nợ ShopeePay &amp; khác</span><input class="note" id="rcOther" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd 5tr2"></label>
-      <span class="fld" aria-hidden="true"></span>
+    </div>
+    <div class="row" style="margin-top:8px;gap:8px">
+      <label class="fld"><span>Dư nợ thẻ Shinhan</span><input class="note" id="rcShb" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="vd 5tr2"></label>
+      <label class="fld"><span>Hoàn tiền Shinhan</span><input class="note" id="rcRefund" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="chưa ghi app"></label>
     </div>
     <div class="sub" id="rcPrev" style="margin-top:8px"></div>
     <button class="save" id="rcBtn">Chốt đối soát</button>
@@ -733,7 +729,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · v1.13.0<!-- build 123 --></div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · v1.13.1<!-- build 124 --></div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -974,8 +970,8 @@ var AUTH = (function () {
 
   /* Đối soát cuối tháng */
   var rc = { month: null, appTon: null };
-  var RCF = ['rcTcb', 'rcTpb', 'rcCash', 'rcMomo', 'rcShb', 'rcRefund', 'rcOther'];
-  function rcVals() { return { tcb: parseAmount($('rcTcb').value), tpb: parseAmount($('rcTpb').value), cash: parseAmount($('rcCash').value), momo: parseAmount($('rcMomo').value), shinhan: parseAmount($('rcShb').value), other: parseAmount($('rcOther').value), refund: parseAmount($('rcRefund').value) }; }
+  var RCF = ['rcTcb', 'rcTpb', 'rcCash', 'rcOther', 'rcShb', 'rcRefund'];
+  function rcVals() { return { tcb: parseAmount($('rcTcb').value), tpb: parseAmount($('rcTpb').value), cash: parseAmount($('rcCash').value), momo: 0, shinhan: parseAmount($('rcShb').value), other: parseAmount($('rcOther').value), refund: parseAmount($('rcRefund').value) }; }
   function rcPreview() {
     var v = rcVals(), any = RCF.some(function (id) { return $(id).value; });
     if (!any) { $('rcPrev').textContent = rc.appTon == null ? '' : 'App tính tiền tồn: ' + fmt(rc.appTon) + 'đ'; return; }
