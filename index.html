@@ -721,6 +721,13 @@ var AUTH = (function () {
     <label class="sub" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="dCount" checked> Tính là tiền tiết kiệm tháng này (bỏ chọn nếu là sổ cũ chuyển sang ngân hàng khác)</label>
     <div class="sub">Mặc định: trả lãi cuối kỳ · tái tục gốc + lãi.</div>
     <button class="opt" id="dBtn" style="text-align:center"><b>Tạo sổ</b><small>Ghi thêm 1 dòng vào sheet “Danh mục sổ”</small></button>
+    <div class="sub" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line, rgba(0,0,0,.08))"><b>Lãi gửi 12 tháng tốt nhất trên thị trường</b> – nhập khoảng ngày 1–2 mỗi tháng để app chia tiền quỹ/sổ.</div>
+    <div class="row" style="margin-top:8px;gap:8px">
+      <input class="note" id="brRate" inputmode="decimal" placeholder="Lãi 12 tháng tốt nhất, vd 7,5">
+      <input class="note" id="brBank" placeholder="Ngân hàng" style="max-width:120px">
+      <button id="brBtn" style="flex:none;border:none;border-radius:12px;padding:0 16px;background:var(--btn);color:#fff;font:600 14px var(--sans);cursor:pointer">Lưu</button>
+    </div>
+    <div class="sub" id="brNow"></div>
   </div>
 
   <div class="card" id="goldCard" style="display:none">
@@ -732,18 +739,12 @@ var AUTH = (function () {
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="cqCard" style="display:none">
     <div class="tot"><span>Mua chứng chỉ quỹ DCDS</span><span id="cqSave" class="muted"></span></div>
     <div class="row" style="margin-top:8px">
       <input class="note" id="cqAmt" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Số tiền mua (vd 3m9)">
     </div>
     <div class="sub" id="cqPrev"></div>
-    <div class="row" style="margin-top:10px;gap:8px">
-      <input class="note" id="brRate" inputmode="decimal" placeholder="Lãi 12 tháng tốt nhất, vd 7,5">
-      <input class="note" id="brBank" placeholder="Ngân hàng" style="max-width:120px">
-      <button id="brBtn" style="flex:none;border:none;border-radius:12px;padding:0 16px;background:var(--btn);color:#fff;font:600 14px var(--sans);cursor:pointer">Lưu</button>
-    </div>
-    <div class="sub" id="brNow"></div>
     <div class="row" style="margin-top:8px;gap:8px">
       <input class="note" id="cqUnits" inputmode="decimal" placeholder="Số CCQ">
       <input class="note" id="cqPrice" inputmode="decimal" placeholder="Giá mua/CCQ">
@@ -758,7 +759,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · v1.24.1<!-- build 136 --></div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · v1.25.0<!-- build 137 --></div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -1554,7 +1555,8 @@ var AUTH = (function () {
   });
   var fDirty = false;
   function fillGold(s) {
-    var g = s.goldAdvice; $('goldCard').style.display = g ? '' : 'none'; if (!g) return;
+    // v1.25.0: chỉ hiện khi đang có kế hoạch mua vàng (đang để dành hoặc đủ tiền mua)
+    var g = s.goldAdvice, gp0 = s.goldPlan; $('goldCard').style.display = g && gp0 && gp0.active ? '' : 'none'; if (!g || !gp0 || !gp0.active) return;
     var pc = String(Math.round(g.pct * 1000) / 10).replace('.', ',') + '%', cp = Math.round(g.cap * 100) + '%';
     var gp = s.goldPlan;
     var overG = g.pct >= g.cap;
@@ -1581,6 +1583,7 @@ var AUTH = (function () {
     if (s.saving != null) $('dSave').textContent = s.saving <= 0 ? 'Tháng này không gửi' : fs.depLeft > 0 ? 'Còn cần: ' + short(fs.depLeft) : 'Phần mở sổ đã đủ';
     if (!dDirty && s.saving != null) { $('dAmt').value = fs.depLeft > 0 ? fmt(fs.depLeft) : ''; $('dPrev').textContent = fs.depLeft > 0 ? 'Mặc định = ' + pd + '% tiền tiết kiệm tháng này còn phải mở sổ (sửa được).' : (s.saving > 0 ? 'Phần mở sổ tháng này đã đủ.' : ''); }
     var pctTxt = fs.pct != null ? String(Math.round(fs.pct * 1000) / 10).replace('.', ',') + '%' : '';
+    $('cqCard').style.display = fs.mode !== 'pause' && fs.fundLeft > 0 ? '' : 'none';   // v1.25.0: chỉ hiện khi cần mua quỹ
     if (s.saving != null) $('cqSave').textContent = fs.mode === 'pause' ? 'Chưa nên mua' : s.saving <= 0 ? 'Tháng này không gửi' : fs.fundLeft > 0 ? 'Còn cần: ' + short(fs.fundLeft) : 'Phần mua quỹ đã đủ';
     if (!fDirty && s.saving != null) {
       $('cqAmt').value = fs.fundLeft > 0 ? fmt(fs.fundLeft) : '';
