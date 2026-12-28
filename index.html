@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#081413" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<title>Chi tiêu</title>
+<title>Chi Tiêu</title>
 <script>
 /* ==== Cài đặt: điền 2 dòng này ==== */
 var API_URL   = 'https://script.google.com/macros/s/AKfycbxTkWkTBwqZ7I315agndeRlEAOuh4_GYXHC7-8wE0f-aSQQRpQgMZCCKSu3i_G8xRADjQ/exec';     // https://script.google.com/macros/s/AKfy.../exec
@@ -503,14 +503,14 @@ var AUTH = (function () {
 <body>
 <div id="gGate" style="display:none;position:fixed;inset:0;z-index:999;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center">
   <img src="icon-192.png" width="72" height="72" alt="" style="border-radius:16px">
-  <div style="font:600 24px var(--serif);color:var(--ink)">Chi tiêu</div>
+  <div style="font:600 24px var(--serif);color:var(--ink)">Chi Tiêu</div>
   <div style="color:var(--mute);font-size:14px">Đăng nhập bằng tài khoản Google của bạn để tiếp tục</div>
   <div id="gBtn"></div>
 </div>
 <div id="syncPill" style="display:none;position:fixed;top:10px;right:10px;z-index:998;background:var(--btn);color:var(--btnink);font:600 12px var(--sans);padding:5px 10px;border-radius:999px;box-shadow:var(--shadow)">Đang cập nhật…</div>
 
 <div class="wrap">
-  <h1 class="brand"><img src="icon-192.png" alt="" width="26" height="26">Chi tiêu</h1>
+  <h1 class="brand"><img src="icon-192.png" alt="" width="26" height="26">Chi Tiêu</h1>
 
   <div id="toast" class="toast"></div>
   <section class="tab on" data-tab="today">
@@ -547,7 +547,7 @@ var AUTH = (function () {
 
 
   <div class="rcwrap"><div class="card rc">
-    <div class="rchead"><img src="icon-192.png" alt="" width="24" height="24">Chi tiêu</div>
+    <div class="rchead"><img src="icon-192.png" alt="" width="24" height="24">Chi Tiêu</div>
     <div class="rcmeta"><span id="rcDay"></span><span id="rcTime"></span></div>
     <input id="amount" class="amt" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Số tiền" autocomplete="off">
     <div id="ocrPick" class="quick" style="display:none"></div>
@@ -759,7 +759,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · v1.25.0<!-- build 137 --></div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · v1.25.1<!-- build 138 --></div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>

@@ -1,6 +1,6 @@
 {
-  "name": "Chi tiêu",
-  "short_name": "Chi tiêu",
+  "name": "Chi Tiêu",
+  "short_name": "Chi Tiêu",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
