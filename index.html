@@ -750,7 +750,7 @@ var AUTH = (function () {
       <input class="note" id="cqUnits" inputmode="decimal" placeholder="Số CCQ">
       <input class="note" id="cqPrice" inputmode="decimal" placeholder="Giá mua/CCQ">
     </div>
-    <div class="sub">Nên điền số CCQ (xem trong app mua quỹ) để app tính lời/lỗ. Giá NAV tự cập nhật trước email ngày 3 hằng tháng (Fmarket), sửa tay được trong sheet “Giá NAV”.</div>
+    <div class="sub">Điền số CCQ <b>hoặc</b> giá mua/CCQ (xem trong app mua quỹ), ô còn lại app tự tính theo số tiền. Giá NAV tự cập nhật trước email tháng (Fmarket), sửa tay được trong sheet “Giá NAV”.</div>
     <div class="sub" id="cqMat" style="display:none;margin-top:8px"></div>
     <label class="sub" style="display:flex;gap:8px;align-items:center;margin-top:8px;cursor:pointer"><input type="checkbox" id="cqCount" checked style="cursor:pointer"> Tính là tiền tiết kiệm tháng này (bỏ chọn nếu mua bằng tiền sổ đáo hạn)</label>
     <button class="opt" id="cqBtn" style="text-align:center"><b>Ghi mua quỹ</b><small>Tính vào tiền tiết kiệm tháng này</small></button>
@@ -762,7 +762,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · v1.33.3<!-- build 154 --></div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · v1.33.4<!-- build 155 --></div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -1612,6 +1612,19 @@ var AUTH = (function () {
   }
   function cqSmall() { $('cqBtn').querySelector('small').textContent = $('cqCount').checked ? 'Tính vào tiền tiết kiệm tháng này' : 'Tiền sổ đáo hạn, không tính tiết kiệm tháng'; }
   $('cqCount').addEventListener('change', function () { fDirty = true; cqSmall(); });
+  // v1.33.4: nhập 1 trong 2 ô (số CCQ / giá mua), ô kia tự tính = số tiền ÷ ô đã nhập
+  var cqSrc = null;
+  function cqNum(x) { x = String(x || '').trim(); if (x.indexOf(',') >= 0) x = x.replace(/\./g, '').replace(',', '.'); else if (/\.\d{3}(\.|$)/.test(x)) x = x.replace(/\./g, ''); return Number(x) || 0; }
+  function cqVi(v, d) { return String(Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).replace('.', ','); }
+  function cqCalc() {
+    var a = parseAmount($('cqAmt').value);
+    if (!cqSrc || !a) return;
+    if (cqSrc === 'u') { var u = cqNum($('cqUnits').value); $('cqPrice').value = u > 0 ? cqVi(a / u, 2) : ''; }
+    else { var p = cqNum($('cqPrice').value); $('cqUnits').value = p > 0 ? cqVi(a / p, 2) : ''; }
+  }
+  $('cqUnits').addEventListener('input', function () { cqSrc = this.value ? 'u' : null; if (!this.value) $('cqPrice').value = ''; cqCalc(); });
+  $('cqPrice').addEventListener('input', function () { cqSrc = this.value ? 'p' : null; if (!this.value) $('cqUnits').value = ''; cqCalc(); });
+  $('cqAmt').addEventListener('input', cqCalc);
   $('cqAmt').addEventListener('input', function () { fDirty = true; var v = parseAmount(this.value); $('cqPrev').textContent = this.value ? (v ? '= ' + fmt(v) + 'đ' : 'Không hiểu số tiền') : ''; });
   $('brBtn').onclick = function () {
     if (busy) return;
@@ -1631,7 +1644,7 @@ var AUTH = (function () {
     }
     b._arm = false; busy = true;
     google.script.run.withSuccessHandler(function (s) { SY = null; setTimeout(loadSY, 0);
-      busy = false; fDirty = false; $('cqUnits').value = ''; $('cqPrice').value = '';
+      busy = false; fDirty = false; cqSrc = null; $('cqUnits').value = ''; $('cqPrice').value = '';
       cqSmall();
       toast(s.fundMsg); render(s);
     }).withFailureHandler(fail).buyFund(f);
