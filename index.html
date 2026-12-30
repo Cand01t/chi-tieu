@@ -762,7 +762,7 @@ var AUTH = (function () {
   </div>
 
   <div class="sub" style="text-align:center;margin-top:16px"><a id="sheetLink" href="https://docs.google.com/spreadsheets/d/1PJaJryoExYhnLoJFbhRMv8SNbDHV4QXibK7iOU74B1I/edit?usp=drivesdk" target="_blank" rel="noopener" style="color:var(--pri)">Mở file Google Sheets</a></div>
-  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · v1.32.0<!-- build 150 --></div>
+  <div class="sub" style="text-align:center;margin-top:16px;color:var(--mute)">Tác giả: Đặng Đăng Trường · v1.33.0<!-- build 151 --></div>
   </section>
 </div>
 <nav class="tabbar"><button data-t="today" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" class="f"/></svg></i>Hôm nay</button><button data-t="month"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6.5" width="3" height="11" rx="1"/><rect x="15.5" y="9" width="3" height="8.5" rx="1"/></svg></i>Thống kê</button><button data-t="funds"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 10.5v4c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-4"/><path d="M5 14.5v3c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-3"/></svg></i>Tiết kiệm</button></nav>
@@ -1583,11 +1583,12 @@ var AUTH = (function () {
       .withFailureHandler(function (e) { busy = false; fail(e); }).goldBuy(v, Number(b.dataset.r || 1));
   };
   function fillDeposit(s) {
+    var svS = s.saveView && s.saveView.early ? s.saveView.saving : s.saving, svLeft = s.saveView && s.saveView.early ? (s.fundSplit ? s.fundSplit.depLeft + s.fundSplit.fundLeft : null) : s.savingLeft;   // v1.33.0: từ ngày lương hiện tiết kiệm tháng mới
     try { fillGold(s); } catch (e) {}
-    var fs = s.fundSplit || { depLeft: s.savingLeft, fundLeft: 0, share: 0 }, pd = Math.round((1 - fs.share) * 100), pf = Math.round(fs.share * 100);
+    var fs = s.fundSplit || { depLeft: svLeft, fundLeft: 0, share: 0 }, pd = Math.round((1 - fs.share) * 100), pf = Math.round(fs.share * 100);
     if (fs.mode === 'pause') pd = 100;
-    if (s.saving != null) $('dSave').textContent = s.saving <= 0 ? 'Tháng này không gửi' : fs.depLeft > 0 ? 'Còn cần: ' + short(fs.depLeft) : 'Phần mở sổ đã đủ';
-    if (!dDirty && s.saving != null) { $('dAmt').value = fs.depLeft > 0 ? fmt(fs.depLeft) : ''; $('dPrev').textContent = fs.depLeft > 0 ? 'Mặc định = ' + pd + '% tiền tiết kiệm tháng này còn phải mở sổ (sửa được).' : (s.saving > 0 ? 'Phần mở sổ tháng này đã đủ.' : ''); }
+    if (svS != null) $('dSave').textContent = svS <= 0 ? 'Tháng này không gửi' : fs.depLeft > 0 ? 'Còn cần: ' + short(fs.depLeft) : 'Phần mở sổ đã đủ';
+    if (!dDirty && svS != null) { $('dAmt').value = fs.depLeft > 0 ? fmt(fs.depLeft) : ''; $('dPrev').textContent = fs.depLeft > 0 ? 'Mặc định = ' + pd + '% tiền tiết kiệm tháng này còn phải mở sổ (sửa được).' : (svS > 0 ? 'Phần mở sổ tháng này đã đủ.' : ''); }
     var pctTxt = fs.pct != null ? String(Math.round(fs.pct * 1000) / 10).replace('.', ',') + '%' : '';
     var mf = s.matFund;   // v1.28.0: sổ đáo hạn hôm nay, lãi tốt nhất < 9%, quỹ dưới trần → mua quỹ bằng tiền sổ
     $('cqCard').style.display = (fs.mode !== 'pause' && fs.fundLeft > 0) || mf ? '' : 'none';   // v1.25.0: chỉ hiện khi cần mua quỹ
@@ -1596,8 +1597,8 @@ var AUTH = (function () {
       (mf.rate != null ? String(Math.round(mf.rate * 1000) / 10).replace('.', ',') + '% (dưới 9%)' : 'chưa nhập (coi như dưới 9%)') + ' và quỹ đang ' + String(Math.round((mf.pct || 0) * 1000) / 10).replace('.', ',') +
       '% (trần ' + Math.round(mf.cap * 100) + '%) nên dùng <b>' + fmt(mf.amount) + 'đ</b> mua quỹ' + (mf.amount < mf.recv ? ', phần còn lại gửi tiếp' : '') +
       '. Tất toán sổ trong hôm nay, ghi "Tất toán" ở cột Ghi chú của sổ trong sheet, rồi ghi mua quỹ ở đây (bỏ chọn ô tính tiết kiệm tháng).';
-    if (s.saving != null) $('cqSave').textContent = fs.mode === 'pause' ? 'Chưa nên mua' : s.saving <= 0 ? 'Tháng này không gửi' : fs.fundLeft > 0 ? 'Còn cần: ' + short(fs.fundLeft) : 'Phần mua quỹ đã đủ';
-    if (!fDirty && s.saving != null) {
+    if (svS != null) $('cqSave').textContent = fs.mode === 'pause' ? 'Chưa nên mua' : svS <= 0 ? 'Tháng này không gửi' : fs.fundLeft > 0 ? 'Còn cần: ' + short(fs.fundLeft) : 'Phần mua quỹ đã đủ';
+    if (!fDirty && svS != null) {
       $('cqAmt').value = fs.fundLeft > 0 ? fmt(fs.fundLeft) : mf ? fmt(mf.amount) : '';
       $('cqCount').checked = !(mf && !(fs.fundLeft > 0)); cqSmall();
       var br = fs.bestRate, rtxt = function (x) { return String(Math.round(x * 1000) / 10).replace('.', ',') + '%'; };
